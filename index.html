@@ -1,925 +1,722 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Confession</title>
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Quicksand:wght@600;700&display=swap" rel="stylesheet" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tristan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=Montserrat:wght@200;300;400;500&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-start: #fff5f7;
-      --bg-end: #ffe4ec;
-      --accent: #e11d48;
-      --accent-soft: #fda4af;
-      --ink: #2d1b2e;
+      --bg-top: #151019;
+      --bg-bottom: #09050d;
+      --pink-soft: #f7c5d2;
+      --pink-main: #f08ea4;
+      --pink-deep: #c44d68;
+      --petal-light: #fce7ee;
+      --petal-mid: #f4a6b8;
+      --petal-dark: #d9537f;
+      --gold-accent: #ebd29f;
+      --text-muted: rgba(247, 197, 210, 0.7);
+      --card-bg: rgba(30, 20, 36, 0.45);
+      --card-border: rgba(240, 142, 164, 0.2);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      color: var(--ink);
-      background: radial-gradient(circle at top left, #fff8fa 0%, #ffe8ef 52%, #ffdbe7 100%);
       min-height: 100vh;
+      background: radial-gradient(circle at 50% 30%, #2b1828 0%, var(--bg-top) 45%, var(--bg-bottom) 100%);
+      font-family: 'Montserrat', sans-serif;
+      color: #fff;
       overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
     }
 
-    .font-display {
-      font-family: 'Quicksand', 'Inter', sans-serif;
+    /* Ambient Stardust Canvas */
+    #bg-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
     }
 
-    /* Subtle floating hearts background */
-    .bg-floaters {
+    .container {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 640px;
+      padding: 40px 24px 30px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    /* Floating music control */
+    .audio-toggle {
+      position: fixed;
+      top: 24px;
+      right: 24px;
+      z-index: 100;
+      background: rgba(35, 20, 38, 0.6);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(12px);
+      border-radius: 30px;
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      color: var(--pink-soft);
+      font-size: 0.75rem;
+      letter-spacing: 1px;
+      transition: all 0.3s ease;
+    }
+    .audio-toggle:hover {
+      background: rgba(55, 30, 60, 0.8);
+      border-color: var(--pink-main);
+      transform: translateY(-2px);
+    }
+    .music-waves {
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 12px;
+    }
+    .music-waves span {
+      width: 2px;
+      background: var(--pink-main);
+      border-radius: 1px;
+      height: 3px;
+      transition: height 0.2s ease;
+    }
+    .audio-toggle.playing .music-waves span:nth-child(1) { animation: wave 1s infinite ease-in-out; }
+    .audio-toggle.playing .music-waves span:nth-child(2) { animation: wave 1.2s infinite ease-in-out 0.2s; }
+    .audio-toggle.playing .music-waves span:nth-child(3) { animation: wave 0.8s infinite ease-in-out 0.4s; }
+
+    @keyframes wave {
+      0%, 100% { height: 3px; }
+      50% { height: 12px; }
+    }
+
+    /* Flower Area */
+    .flower-wrap {
+      position: relative;
+      width: 320px;
+      height: 340px;
+      margin: 10px auto 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .flower-glow {
+      position: absolute;
+      width: 200px;
+      height: 200px;
+      background: radial-gradient(circle, rgba(240, 142, 164, 0.35) 0%, rgba(196, 77, 104, 0.1) 50%, transparent 70%);
+      filter: blur(20px);
+      animation: pulseGlow 4s infinite ease-in-out;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(0.9); opacity: 0.6; }
+      50% { transform: scale(1.2); opacity: 0.95; }
+    }
+
+    .lily-svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 10px 25px rgba(240, 142, 164, 0.35));
+      animation: gentleSway 6s infinite ease-in-out;
+      transform-origin: bottom center;
+      transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .flower-wrap:hover .lily-svg {
+      transform: scale(1.05);
+    }
+
+    @keyframes gentleSway {
+      0%, 100% { transform: rotate(0deg); }
+      33% { transform: rotate(1.8deg); }
+      66% { transform: rotate(-1.5deg); }
+    }
+
+    .bloom-hint {
+      font-size: 0.72rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 25px;
+      opacity: 0.8;
+      transition: opacity 0.3s;
+    }
+
+    /* Timer Section */
+    .timer-container {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      width: 100%;
+      max-width: 480px;
+      margin-bottom: 30px;
+    }
+
+    .time-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(16px);
+      border-radius: 16px;
+      padding: 16px 8px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3), inset 0 0 12px rgba(240, 142, 164, 0.05);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s ease, border-color 0.3s ease;
+    }
+    .time-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(240, 142, 164, 0.4);
+    }
+
+    .time-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(247, 197, 210, 0.4), transparent);
+    }
+
+    .num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.8rem;
+      font-weight: 400;
+      line-height: 1;
+      color: #fff;
+      text-shadow: 0 2px 10px rgba(240, 142, 164, 0.5);
+    }
+
+    .lbl {
+      font-size: 0.65rem;
+      font-weight: 300;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--pink-soft);
+      margin-top: 6px;
+      opacity: 0.85;
+    }
+
+    .quiet-quote {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1.25rem;
+      color: rgba(255, 255, 255, 0.85);
+      line-height: 1.6;
+      max-width: 460px;
+      margin-bottom: 25px;
+    }
+
+    /* Secret Letter Trigger */
+    .letter-btn {
+      background: transparent;
+      border: 1px solid var(--card-border);
+      color: var(--pink-soft);
+      padding: 10px 24px;
+      border-radius: 25px;
+      font-size: 0.8rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .letter-btn:hover {
+      background: rgba(240, 142, 164, 0.15);
+      border-color: var(--pink-main);
+      color: #fff;
+      box-shadow: 0 0 20px rgba(240, 142, 164, 0.3);
+      transform: translateY(-2px);
+    }
+
+    /* Modal Letter */
+    .letter-modal {
       position: fixed;
       inset: 0;
+      background: rgba(10, 6, 14, 0.85);
+      backdrop-filter: blur(12px);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
       pointer-events: none;
-      overflow: hidden;
-      z-index: 0;
+      transition: opacity 0.4s ease;
+    }
+    .letter-modal.active {
+      opacity: 1;
+      pointer-events: auto;
     }
 
-    .floater {
+    .letter-content {
+      background: #1c1421;
+      border: 1px solid rgba(240, 142, 164, 0.35);
+      width: 100%;
+      max-width: 480px;
+      padding: 40px 32px;
+      border-radius: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 30px rgba(240, 142, 164, 0.15);
+      position: relative;
+      transform: scale(0.92);
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      text-align: left;
+    }
+    .letter-modal.active .letter-content {
+      transform: scale(1);
+    }
+
+    .modal-close {
       position: absolute;
-      bottom: -40px;
-      opacity: 0.22;
-      animation: floatUp linear infinite;
-      user-select: none;
+      top: 16px;
+      right: 20px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.5rem;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+    .modal-close:hover {
+      color: #fff;
     }
 
-    @keyframes floatUp {
-      0% {
-        transform: translateY(0) rotate(0deg) scale(0.9);
-        opacity: 0;
-      }
-      15% {
-        opacity: 0.25;
-      }
-      85% {
-        opacity: 0.22;
-      }
-      100% {
-        transform: translateY(-115vh) rotate(25deg) scale(1.1);
-        opacity: 0;
-      }
+    .letter-content h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.8rem;
+      color: var(--pink-soft);
+      font-weight: 400;
+      margin-bottom: 18px;
     }
 
-    @keyframes popIn {
-      0% {
-        opacity: 0;
-        transform: translateY(14px) scale(0.97);
-      }
-      100% {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
+    .letter-content p {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.15rem;
+      line-height: 1.8;
+      color: rgba(255, 255, 255, 0.88);
+      margin-bottom: 14px;
     }
 
-    .animate-pop {
-      animation: popIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    .letter-content .sign-off {
+      text-align: right;
+      font-style: italic;
+      color: var(--pink-main);
+      margin-top: 24px;
+      font-size: 1.3rem;
     }
 
-    @keyframes gentleShake {
-      0%, 100% { transform: translateX(0); }
-      20% { transform: translateX(-6px) rotate(-1deg); }
-      40% { transform: translateX(6px) rotate(1deg); }
-      60% { transform: translateX(-4px); }
-      80% { transform: translateX(4px); }
+    footer {
+      font-size: 0.7rem;
+      color: rgba(247, 197, 210, 0.4);
+      letter-spacing: 2px;
+      padding-bottom: 16px;
+      z-index: 10;
     }
 
-    .shake {
-      animation: gentleShake 0.4s ease-in-out;
-    }
-
-    @keyframes heartbeat {
-      0%, 100% { transform: scale(1); }
-      25% { transform: scale(1.08); }
-      50% { transform: scale(1); }
-      75% { transform: scale(1.05); }
-    }
-
-    .heartbeat {
-      animation: heartbeat 1.6s ease-in-out infinite;
-    }
-
-    .meter-fill {
-      transition: width 0.65s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.5s ease;
-    }
-
-    .excuse-card {
-      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.25s ease, background-color 0.25s ease;
-    }
-
-    .excuse-card:hover:not(.revealed) {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 20px -6px rgba(225, 29, 72, 0.18);
-    }
-
-    .letter-paper {
-      background-image: linear-gradient(to bottom, transparent 31px, rgba(244, 63, 94, 0.07) 32px);
-      background-size: 100% 32px;
+    @media (max-width: 480px) {
+      .num { font-size: 2.2rem; }
+      .lbl { font-size: 0.55rem; letter-spacing: 1px; }
+      .flower-wrap { width: 260px; height: 280px; }
+      .time-card { padding: 12px 4px; border-radius: 12px; }
+      .timer-container { gap: 8px; }
+      .quiet-quote { font-size: 1.05rem; }
     }
   </style>
 </head>
-<body class="flex flex-col items-center justify-center p-4 sm:p-6">
-  <!-- Background floating petals/hearts -->
-  <div class="bg-floaters" id="bgFloaters" aria-hidden="true"></div>
+<body>
 
-  <!-- Top utility bar -->
-  <div class="relative z-10 w-full max-w-lg flex items-center justify-between mb-3 px-1">
-    <div class="flex items-center gap-2 text-xs font-semibold tracking-wide text-rose-700/80 uppercase">
-      <span class="inline-block w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
-      <span id="stageBadge">Step 1 of 4</span>
+  <canvas id="bg-canvas"></canvas>
+
+  <button class="audio-toggle" id="audioBtn" title="Play quiet melody">
+    <div class="music-waves">
+      <span></span><span></span><span></span>
     </div>
-    <button
-      id="openCustomizeBtn"
-      type="button"
-      class="inline-flex items-center gap-1.5 text-xs font-medium text-rose-700 bg-white/80 hover:bg-white border border-rose-200 px-3 py-1.5 rounded-full shadow-sm transition cursor-pointer"
-      title="Personalize names and note"
-    >
-      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" />
+    <span id="audioLabel">quiet melody</span>
+  </button>
+
+  <div class="container">
+    <div class="flower-wrap" id="flowerWrap" title="Touch the lily to bloom">
+      <div class="flower-glow"></div>
+      <svg class="lily-svg" viewBox="0 0 300 320" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="stemGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#557551"/>
+            <stop offset="100%" stop-color="#2a3c27"/>
+          </linearGradient>
+          <linearGradient id="leafGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#72946c"/>
+            <stop offset="100%" stop-color="#3d5738"/>
+          </linearGradient>
+          <linearGradient id="petalGrad1" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0%" stop-color="#fae2eb"/>
+            <stop offset="45%" stop-color="#f08ea4"/>
+            <stop offset="85%" stop-color="#d64d72"/>
+            <stop offset="100%" stop-color="#ba355b"/>
+          </linearGradient>
+          <linearGradient id="petalGrad2" x1="0.5" y1="1" x2="0.5" y2="0">
+            <stop offset="0%" stop-color="#fdf0f4"/>
+            <stop offset="50%" stop-color="#f5a4b8"/>
+            <stop offset="90%" stop-color="#dd587d"/>
+            <stop offset="100%" stop-color="#c43d63"/>
+          </linearGradient>
+          <filter id="glow">
+            <feGaussianBlur stdDeviation="3.5" result="coloredBlur"/>
+            <feMerge>
+              <feMergeNode in="coloredBlur"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
+        </defs>
+
+        <!-- Stems & Leaves -->
+        <path d="M150 180 Q148 240 152 315" stroke="url(#stemGrad)" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <path d="M150 240 Q110 230 85 248 Q118 265 149 250" fill="url(#leafGrad)" opacity="0.85"/>
+        <path d="M152 260 Q195 250 220 270 Q185 285 151 270" fill="url(#leafGrad)" opacity="0.85"/>
+
+        <!-- Back Petals -->
+        <g id="backPetals">
+          <path class="petal petal-back-1" d="M150 180 C110 130 90 70 115 35 C135 65 145 125 150 180 Z" fill="url(#petalGrad1)" opacity="0.9"/>
+          <path class="petal petal-back-2" d="M150 180 C190 130 210 70 185 35 C165 65 155 125 150 180 Z" fill="url(#petalGrad1)" opacity="0.9"/>
+          <path class="petal petal-back-top" d="M150 180 C135 110 130 50 150 15 C170 50 165 110 150 180 Z" fill="url(#petalGrad2)"/>
+        </g>
+
+        <!-- Side Petals -->
+        <g id="sidePetals">
+          <path class="petal petal-left" d="M150 180 C100 165 40 155 25 130 C55 120 110 145 150 180 Z" fill="url(#petalGrad2)"/>
+          <path class="petal petal-right" d="M150 180 C200 165 260 155 275 130 C245 120 190 145 150 180 Z" fill="url(#petalGrad2)"/>
+        </g>
+
+        <!-- Front Center Petal -->
+        <path class="petal petal-front" d="M150 180 C130 195 120 235 150 250 C180 235 170 195 150 180 Z" fill="url(#petalGrad1)" opacity="0.95"/>
+
+        <!-- Lily Freckles / Texture -->
+        <g fill="#7e1c36" opacity="0.6">
+          <circle cx="145" cy="140" r="1.5"/>
+          <circle cx="154" cy="135" r="1.2"/>
+          <circle cx="148" cy="120" r="1.4"/>
+          <circle cx="152" cy="105" r="1.2"/>
+          <circle cx="138" cy="150" r="1.3"/>
+          <circle cx="162" cy="148" r="1.4"/>
+          <circle cx="125" cy="155" r="1.2"/>
+          <circle cx="175" cy="155" r="1.2"/>
+        </g>
+
+        <!-- Lily Pistil and Stamens -->
+        <g stroke="#d88fa5" stroke-width="2" stroke-linecap="round" fill="none">
+          <path d="M150 180 Q142 140 135 110"/>
+          <path d="M150 180 Q146 135 143 100"/>
+          <path d="M150 180 Q150 130 150 95"/>
+          <path d="M150 180 Q154 135 157 100"/>
+          <path d="M150 180 Q158 140 165 110"/>
+        </g>
+
+        <!-- Anthers (Gold pollen tips) -->
+        <g fill="#c98a3c" filter="url(#glow)">
+          <ellipse cx="134" cy="108" rx="4.5" ry="2.2" transform="rotate(-30 134 108)"/>
+          <ellipse cx="143" cy="98" rx="4.5" ry="2" transform="rotate(-15 143 98)"/>
+          <ellipse cx="150" cy="93" rx="5" ry="2.2"/>
+          <ellipse cx="158" cy="98" rx="4.5" ry="2" transform="rotate(15 158 98)"/>
+          <ellipse cx="166" cy="108" rx="4.5" ry="2.2" transform="rotate(30 166 108)"/>
+        </g>
       </svg>
-      <span>Customize</span>
+    </div>
+
+    <div class="bloom-hint">touch the lily to let it bloom</div>
+
+    <!-- Minimalist Timer Grid (Pure Countdown Only, No Date Displayed) -->
+    <div class="timer-container">
+      <div class="time-card">
+        <div class="num" id="d">0000</div>
+        <div class="lbl">Days</div>
+      </div>
+      <div class="time-card">
+        <div class="num" id="h">00</div>
+        <div class="lbl">Hours</div>
+      </div>
+      <div class="time-card">
+        <div class="num" id="m">00</div>
+        <div class="lbl">Minutes</div>
+      </div>
+      <div class="time-card">
+        <div class="num" id="s">00</div>
+        <div class="lbl">Seconds</div>
+      </div>
+    </div>
+
+    <p class="quiet-quote">
+      "Holding every second quietly, until the day arrives."
+    </p>
+
+    <button class="letter-btn" id="openLetterBtn">
+      <span>a quiet note for you</span>
+      <span style="font-size: 1rem;">🌸</span>
     </button>
   </div>
 
-  <!-- Main Card -->
-  <main
-    id="mainCard"
-    class="relative z-10 w-full max-w-lg bg-white/95 backdrop-blur-md rounded-3xl shadow-xl shadow-rose-200/60 border border-rose-100 overflow-hidden"
-  >
-    <!-- Tsundere Defense Meter Header -->
-    <div class="bg-gradient-to-r from-rose-50 via-pink-50 to-rose-50 border-b border-rose-100 px-5 sm:px-7 py-4">
-      <div class="flex items-center justify-between gap-3 mb-2">
-        <span class="text-xs font-semibold uppercase tracking-wider text-rose-800/80">
-          Tsun Defense Wall
-        </span>
-        <span id="meterLabel" class="text-xs font-bold text-rose-600">
-          100% — "I don't even care!"
-        </span>
-      </div>
-      <div class="w-full h-2.5 bg-rose-200/60 rounded-full overflow-hidden">
-        <div
-          id="meterBar"
-          class="meter-fill h-full rounded-full bg-rose-500"
-          style="width: 100%;"
-        ></div>
-      </div>
-    </div>
+  <footer>
+    TRISTAN
+  </footer>
 
-    <!-- Dynamic Stage Content -->
-    <div id="stageContainer" class="p-6 sm:p-8"></div>
-  </main>
-
-  <!-- Toast feedback -->
-  <div
-    id="toast"
-    role="status"
-    aria-live="polite"
-    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-2 bg-rose-950 text-rose-50 text-sm font-medium px-4 py-2.5 rounded-full shadow-lg max-w-[90vw] text-center"
-  ></div>
-
-  <!-- Customize Modal -->
-  <div
-    id="customizeModal"
-    class="fixed inset-0 z-50 hidden items-center justify-center bg-rose-950/40 backdrop-blur-xs p-4"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="modalTitle"
-  >
-    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-rose-100 p-6 animate-pop">
-      <div class="flex items-center justify-between mb-4">
-        <h2 id="modalTitle" class="font-display text-lg font-bold text-rose-950">
-          Personalize Your Confession
-        </h2>
-        <button
-          id="closeCustomizeBtn"
-          type="button"
-          class="text-rose-400 hover:text-rose-600 p-1 rounded-full transition cursor-pointer"
-          aria-label="Close modal"
-        >
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-      <p class="text-xs text-rose-900/70 mb-4">
-        Add names or a personal P.S. note. Changes apply right away.
+  <!-- Shy Letter Modal -->
+  <div class="letter-modal" id="letterModal">
+    <div class="letter-content">
+      <button class="modal-close" id="closeLetterBtn">&times;</button>
+      <h3>Anika,</h3>
+      <p>
+        I know I get shy, and words don't always come out as effortlessly as I want them to when I'm around you.
       </p>
-      <form id="customizeForm" class="space-y-3.5">
-        <div>
-          <label for="toNameInput" class="block text-xs font-semibold text-rose-900 mb-1">
-            To (their name or nickname)
-          </label>
-          <input
-            id="toNameInput"
-            type="text"
-            placeholder="e.g. Alex (leave blank for 'you')"
-            class="w-full rounded-xl border border-rose-200 px-3.5 py-2 text-sm text-rose-950 focus:outline-none focus:ring-2 focus:ring-rose-400"
-          />
-        </div>
-        <div>
-          <label for="fromNameInput" class="block text-xs font-semibold text-rose-900 mb-1">
-            From (your name or nickname)
-          </label>
-          <input
-            id="fromNameInput"
-            type="text"
-            placeholder="e.g. Me, your favorite tsundere"
-            class="w-full rounded-xl border border-rose-200 px-3.5 py-2 text-sm text-rose-950 focus:outline-none focus:ring-2 focus:ring-rose-400"
-          />
-        </div>
-        <div>
-          <label for="psInput" class="block text-xs font-semibold text-rose-900 mb-1">
-            Extra P.S. line (optional)
-          </label>
-          <textarea
-            id="psInput"
-            rows="2"
-            placeholder="e.g. Seriously, don't tease me about this tomorrow..."
-            class="w-full rounded-xl border border-rose-200 px-3.5 py-2 text-sm text-rose-950 focus:outline-none focus:ring-2 focus:ring-rose-400 resize-none"
-          ></textarea>
-        </div>
-        <div class="flex items-center justify-between pt-2 gap-2">
-          <button
-            id="resetCustomBtn"
-            type="button"
-            class="text-xs font-semibold text-rose-500 hover:text-rose-700 px-3 py-2 rounded-xl transition cursor-pointer"
-          >
-            Reset defaults
-          </button>
-          <button
-            type="submit"
-            class="bg-rose-500 hover:bg-rose-600 text-white text-sm font-semibold px-5 py-2.5 rounded-xl shadow-md shadow-rose-200 transition cursor-pointer"
-          >
-            Save changes
-          </button>
-        </div>
-      </form>
+      <p>
+        So I built this quiet garden instead. Even if time takes patience, every single second counted here is a reminder of how special your smile is to me.
+      </p>
+      <p>
+        Whenever you visit this lily, I hope it brings a gentle smile to your day.
+      </p>
+      <div class="sign-off">— Tristan</div>
     </div>
   </div>
 
   <script>
-    (function () {
-      const STORAGE_KEY = 'tsun_confession_custom_v1';
+    /* ========================================================
+       CONFIG: Target Countdown
+       Set for 5 years after next Jan 30 (Jan 30, 2032 00:00:00)
+       No date is shown on the interface — only days, hours,
+       minutes, and seconds remaining.
+    ======================================================== */
+    const TARGET_DATE = new Date('2032-01-30T00:00:00').getTime();
 
-      const defaultConfig = {
-        toName: '',
-        fromName: '',
-        psLine: "Seriously, don't tease me about this forever... okay?"
-      };
+    function updateTimer() {
+      const now = new Date().getTime();
+      const diff = Math.max(0, TARGET_DATE - now);
 
-      const state = {
-        stage: 0, // 0: envelope, 1: setup, 2: break lies, 3: confession, 4: accepted
-        revealedLies: [false, false, false],
-        teaseClicks: 0,
-        config: loadConfig()
-      };
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      const secs = Math.floor((diff % (1000 * 60)) / 1000);
 
-      const liesData = [
-        {
-          lie: '"I already have someone else I\'m talking to."',
-          truth: 'Complete lie. There was never anyone else—I just panicked whenever you got close.'
-        },
-        {
-          lie: '"It\'s not a big deal, I don\'t really care."',
-          truth: 'I cared way too much. Acting cold was the only way I knew how to hide it.'
-        },
-        {
-          lie: '"Whatever, I\'m just busy."',
-          truth: 'I was just being tsun and trying to protect my pride instead of being honest with you.'
-        }
-      ];
+      document.getElementById('d').textContent = String(days).padStart(3, '0');
+      document.getElementById('h').textContent = String(hours).padStart(2, '0');
+      document.getElementById('m').textContent = String(mins).padStart(2, '0');
+      document.getElementById('s').textContent = String(secs).padStart(2, '0');
+    }
 
-      function loadConfig() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            return {
-              toName: typeof parsed.toName === 'string' ? parsed.toName : '',
-              fromName: typeof parsed.fromName === 'string' ? parsed.fromName : '',
-              psLine: typeof parsed.psLine === 'string' ? parsed.psLine : defaultConfig.psLine
-            };
-          }
-        } catch (e) {
-          // Ignore storage restrictions
-        }
-        return { ...defaultConfig };
-      }
+    setInterval(updateTimer, 1000);
+    updateTimer();
 
-      function saveConfig(cfg) {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
-        } catch (e) {
-          // Ignore storage restrictions
-        }
-      }
+    /* ========================================================
+       Interactive Lily Bloom Effect
+    ======================================================== */
+    const flowerWrap = document.getElementById('flowerWrap');
+    let isBloomed = false;
 
-      function escapeHtml(str) {
-        return String(str)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;')
-          .replace(/'/g, '&#39;');
-      }
-
-      // Background floaters
-      function initFloaters() {
-        const container = document.getElementById('bgFloaters');
-        const symbols = ['♥', '✿', '♡', '✦', '♥'];
-        const count = 14;
-        let html = '';
-        for (let i = 0; i < count; i++) {
-          const left = Math.round((i / count) * 96 + (i % 3) * 2);
-          const duration = 12 + (i % 5) * 3;
-          const delay = -(i * 1.9);
-          const size = 14 + (i % 4) * 5;
-          const sym = symbols[i % symbols.length];
-          html += `<span class="floater text-rose-400" style="left:${left}%;font-size:${size}px;animation-duration:${duration}s;animation-delay:${delay}s;">${sym}</span>`;
-        }
-        container.innerHTML = html;
-      }
-
-      let toastTimer = null;
-      function showToast(msg) {
-        const el = document.getElementById('toast');
-        el.textContent = msg;
-        el.classList.remove('opacity-0', 'translate-y-2');
-        el.classList.add('opacity-100', 'translate-y-0');
-        if (toastTimer) clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
-          el.classList.add('opacity-0', 'translate-y-2');
-          el.classList.remove('opacity-100', 'translate-y-0');
-        }, 2600);
-      }
-
-      function shakeCard() {
-        const card = document.getElementById('mainCard');
-        card.classList.remove('shake');
-        void card.offsetWidth;
-        card.classList.add('shake');
-      }
-
-      function faceSvg(mood) {
-        // Cute expressive blushing character badge
-        if (mood === 'tsun') {
-          return `
-            <svg viewBox="0 0 100 100" class="w-20 h-20 mx-auto drop-shadow-sm" aria-hidden="true">
-              <circle cx="50" cy="50" r="44" fill="#FFE4EC" stroke="#FDA4AF" stroke-width="3"/>
-              <!-- Pouting brows -->
-              <path d="M28 36 L42 42" stroke="#4C1D3D" stroke-width="3.5" stroke-linecap="round"/>
-              <path d="M72 36 L58 42" stroke="#4C1D3D" stroke-width="3.5" stroke-linecap="round"/>
-              <!-- Eyes looking sideways -->
-              <circle cx="38" cy="48" r="4" fill="#4C1D3D"/>
-              <circle cx="66" cy="48" r="4" fill="#4C1D3D"/>
-              <!-- Blush -->
-              <ellipse cx="29" cy="57" rx="7" ry="4" fill="#FB7185" opacity="0.55"/>
-              <ellipse cx="71" cy="57" rx="7" ry="4" fill="#FB7185" opacity="0.55"/>
-              <!-- Pouty mouth -->
-              <path d="M44 65 Q50 61 56 65" fill="none" stroke="#4C1D3D" stroke-width="3.2" stroke-linecap="round"/>
-              <!-- Anger/tsun mark -->
-              <path d="M78 20 L83 25 M83 20 L78 25" stroke="#E11D48" stroke-width="2.5" stroke-linecap="round"/>
-            </svg>
-          `;
-        }
-        if (mood === 'nervous') {
-          return `
-            <svg viewBox="0 0 100 100" class="w-20 h-20 mx-auto drop-shadow-sm" aria-hidden="true">
-              <circle cx="50" cy="50" r="44" fill="#FFE4EC" stroke="#FB7185" stroke-width="3"/>
-              <!-- Sweat drop -->
-              <path d="M76 26 Q81 34 76 38 Q71 34 76 26 Z" fill="#60A5FA"/>
-              <!-- Worried brows -->
-              <path d="M29 39 Q36 35 42 38" fill="none" stroke="#4C1D3D" stroke-width="3" stroke-linecap="round"/>
-              <path d="M71 39 Q64 35 58 38" fill="none" stroke="#4C1D3D" stroke-width="3" stroke-linecap="round"/>
-              <!-- Eyes -->
-              <circle cx="36" cy="49" r="4.2" fill="#4C1D3D"/>
-              <circle cx="64" cy="49" r="4.2" fill="#4C1D3D"/>
-              <!-- Stronger blush -->
-              <ellipse cx="27" cy="58" rx="8.5" ry="4.5" fill="#F43F5E" opacity="0.6"/>
-              <ellipse cx="73" cy="58" rx="8.5" ry="4.5" fill="#F43F5E" opacity="0.6"/>
-              <!-- Wavy shy mouth -->
-              <path d="M42 65 Q46 62 50 65 Q54 68 58 65" fill="none" stroke="#4C1D3D" stroke-width="3" stroke-linecap="round"/>
-            </svg>
-          `;
-        }
-        if (mood === 'blush') {
-          return `
-            <svg viewBox="0 0 100 100" class="w-20 h-20 mx-auto drop-shadow-sm" aria-hidden="true">
-              <circle cx="50" cy="50" r="44" fill="#FFD6E2" stroke="#F43F5E" stroke-width="3"/>
-              <!-- Shy curved eyes -->
-              <path d="M30 48 Q36 42 42 48" fill="none" stroke="#4C1D3D" stroke-width="3.5" stroke-linecap="round"/>
-              <path d="M58 48 Q64 42 70 48" fill="none" stroke="#4C1D3D" stroke-width="3.5" stroke-linecap="round"/>
-              <!-- Deep blush lines -->
-              <ellipse cx="27" cy="57" rx="10" ry="5.5" fill="#F43F5E" opacity="0.72"/>
-              <ellipse cx="73" cy="57" rx="10" ry="5.5" fill="#F43F5E" opacity="0.72"/>
-              <!-- Small honest smile -->
-              <path d="M43 63 Q50 69 57 63" fill="none" stroke="#4C1D3D" stroke-width="3.2" stroke-linecap="round"/>
-              <!-- Little floating heart -->
-              <path d="M80 24 C80 20 86 20 86 24 C86 28 80 32 80 32 C80 32 74 28 74 24 C74 20 80 20 80 24 Z" fill="#E11D48"/>
-            </svg>
-          `;
-        }
-        // Happy dere mood
-        return `
-          <svg viewBox="0 0 100 100" class="w-22 h-22 mx-auto drop-shadow-sm heartbeat" aria-hidden="true">
-            <circle cx="50" cy="50" r="44" fill="#FFE4EC" stroke="#E11D48" stroke-width="3.5"/>
-            <!-- Happy eyes -->
-            <path d="M29 48 Q36 39 43 48" fill="none" stroke="#4C1D3D" stroke-width="3.6" stroke-linecap="round"/>
-            <path d="M57 48 Q64 39 71 48" fill="none" stroke="#4C1D3D" stroke-width="3.6" stroke-linecap="round"/>
-            <!-- Warm blush -->
-            <ellipse cx="27" cy="57" rx="9" ry="5" fill="#FB7185" opacity="0.75"/>
-            <ellipse cx="73" cy="57" rx="9" ry="5" fill="#FB7185" opacity="0.75"/>
-            <!-- Big happy smile -->
-            <path d="M40 60 Q50 72 60 60" fill="none" stroke="#4C1D3D" stroke-width="3.5" stroke-linecap="round"/>
-            <!-- Sparkle hearts -->
-            <path d="M81 22 C81 18 87 18 87 22 C87 26 81 30 81 30 C81 30 75 26 75 22 C75 18 81 18 81 22 Z" fill="#E11D48"/>
-            <path d="M19 26 C19 23 23 23 23 26 C23 29 19 32 19 32 C19 32 15 29 15 26 C15 23 19 23 19 26 Z" fill="#F43F5E"/>
-          </svg>
-        `;
-      }
-
-      function updateMeter() {
-        const bar = document.getElementById('meterBar');
-        const label = document.getElementById('meterLabel');
-        const badge = document.getElementById('stageBadge');
-
-        const revealedCount = state.revealedLies.filter(Boolean).length;
-
-        if (state.stage === 0) {
-          bar.style.width = '100%';
-          bar.style.backgroundColor = '#e11d48';
-          label.textContent = '100% — "Don\'t get the wrong idea!"';
-          badge.textContent = 'Step 1 of 4 • Sealed Note';
-        } else if (state.stage === 1) {
-          bar.style.width = '82%';
-          bar.style.backgroundColor = '#f43f5e';
-          label.textContent = '82% — "I\'m just saying..."';
-          badge.textContent = 'Step 2 of 4 • Dropping the Act';
-        } else if (state.stage === 2) {
-          const pct = Math.max(20, 75 - revealedCount * 18);
-          bar.style.width = pct + '%';
-          bar.style.backgroundColor = revealedCount === 3 ? '#fb7185' : '#f43f5e';
-          label.textContent =
-            revealedCount === 3
-              ? `${pct}% — "Okay fine, you caught me..."`
-              : `${pct}% — Cracks showing (${revealedCount}/3 lies broken)`;
-          badge.textContent = 'Step 3 of 4 • Breaking the Lies';
-        } else if (state.stage === 3) {
-          bar.style.width = '8%';
-          bar.style.backgroundColor = '#fda4af';
-          label.textContent = '8% — Pride completely melted';
-          badge.textContent = 'Step 4 of 4 • The Real Truth';
+    flowerWrap.addEventListener('click', (e) => {
+      isBloomed = !isBloomed;
+      const petals = document.querySelectorAll('.petal');
+      
+      petals.forEach((p, idx) => {
+        p.style.transition = 'transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1)';
+        if (isBloomed) {
+          const spread = (idx % 2 === 0 ? 1 : -1) * (10 + idx * 4);
+          p.style.transform = `scale(1.1) rotate(${spread}deg)`;
         } else {
-          bar.style.width = '0%';
-          bar.style.backgroundColor = '#fda4af';
-          label.textContent = '0% Tsun • 100% Honest ♥';
-          badge.textContent = 'Confession Complete ♥';
+          p.style.transform = 'scale(1) rotate(0deg)';
         }
-      }
-
-      function fireConfetti() {
-        if (typeof confetti !== 'function') return;
-        const colors = ['#e11d48', '#fb7185', '#fda4af', '#fff1f2', '#f472b6'];
-        confetti({
-          particleCount: 75,
-          spread: 70,
-          origin: { y: 0.6 },
-          colors
-        });
-        setTimeout(() => {
-          confetti({
-            particleCount: 45,
-            angle: 60,
-            spread: 55,
-            origin: { x: 0.1, y: 0.65 },
-            colors
-          });
-          confetti({
-            particleCount: 45,
-            angle: 120,
-            spread: 55,
-            origin: { x: 0.9, y: 0.65 },
-            colors
-          });
-        }, 260);
-      }
-
-      function render() {
-        updateMeter();
-        const container = document.getElementById('stageContainer');
-        const toDisplay = state.config.toName.trim()
-          ? escapeHtml(state.config.toName.trim())
-          : 'you';
-        const toGreeting = state.config.toName.trim()
-          ? `Hey ${escapeHtml(state.config.toName.trim())}...`
-          : 'Hey...';
-        const fromDisplay = state.config.fromName.trim()
-          ? escapeHtml(state.config.fromName.trim())
-          : 'Someone who is done faking it';
-        const psDisplay = state.config.psLine.trim()
-          ? escapeHtml(state.config.psLine.trim())
-          : '';
-
-        if (state.stage === 0) {
-          container.innerHTML = `
-            <div class="text-center animate-pop">
-              <div class="mb-4">${faceSvg('tsun')}</div>
-              <span class="inline-block text-xs font-semibold uppercase tracking-widest text-rose-500 bg-rose-50 border border-rose-100 px-3 py-1 rounded-full mb-3">
-                Private Note • Not a Big Deal
-              </span>
-              <h1 class="font-display text-2xl sm:text-3xl font-bold text-rose-950 mb-3 leading-tight">
-                ${toGreeting} I have something to admit.
-              </h1>
-              <p class="text-sm sm:text-base text-rose-900/80 leading-relaxed mb-7">
-                Don't get the wrong idea, okay? I didn't stay up thinking about this or anything.
-                I just got tired of keeping up an act, so... just open it already.
-              </p>
-              <div class="flex flex-col sm:flex-row gap-3 justify-center">
-                <button
-                  id="openNoteBtn"
-                  type="button"
-                  class="flex-1 bg-rose-500 hover:bg-rose-600 active:scale-[0.98] text-white font-semibold py-3.5 px-6 rounded-2xl shadow-lg shadow-rose-200 transition cursor-pointer"
-                >
-                  Open the note 💌
-                </button>
-                <button
-                  id="ignoreNoteBtn"
-                  type="button"
-                  class="bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold py-3.5 px-5 rounded-2xl border border-rose-200 transition cursor-pointer"
-                >
-                  Leave it closed
-                </button>
-              </div>
-            </div>
-          `;
-
-          document.getElementById('openNoteBtn').addEventListener('click', () => {
-            state.stage = 1;
-            render();
-          });
-
-          document.getElementById('ignoreNoteBtn').addEventListener('click', () => {
-            shakeCard();
-            showToast("H-Hey! Don't actually ignore it!! Just click open already!");
-          });
-          return;
-        }
-
-        if (state.stage === 1) {
-          container.innerHTML = `
-            <div class="text-center animate-pop">
-              <div class="mb-4">${faceSvg('nervous')}</div>
-              <h1 class="font-display text-2xl font-bold text-rose-950 mb-3">
-                About that "someone else"...
-              </h1>
-              <div class="bg-rose-50/70 border border-rose-100 rounded-2xl p-5 text-left text-sm sm:text-base text-rose-950/90 space-y-3 mb-6 leading-relaxed">
-                <p>
-                  You know how I always act like I'm totally unbothered? Like I already have
-                  <strong>someone else</strong> I like, or someone else I'm talking to?
-                </p>
-                <p>
-                  Yeah... about that. Every time I brought it up or brushed you off, I was
-                  literally just faking it.
-                </p>
-              </div>
-              <div class="flex items-center justify-between gap-3">
-                <button
-                  id="backTo0Btn"
-                  type="button"
-                  class="text-sm font-semibold text-rose-500 hover:text-rose-700 px-3 py-2.5 rounded-xl transition cursor-pointer"
-                >
-                  ← Back
-                </button>
-                <button
-                  id="toStage2Btn"
-                  type="button"
-                  class="flex-1 bg-rose-500 hover:bg-rose-600 active:scale-[0.98] text-white font-semibold py-3.5 px-6 rounded-2xl shadow-lg shadow-rose-200 transition cursor-pointer"
-                >
-                  Wait, really? Keep going →
-                </button>
-              </div>
-            </div>
-          `;
-
-          document.getElementById('backTo0Btn').addEventListener('click', () => {
-            state.stage = 0;
-            render();
-          });
-
-          document.getElementById('toStage2Btn').addEventListener('click', () => {
-            state.stage = 2;
-            render();
-          });
-          return;
-        }
-
-        if (state.stage === 2) {
-          const allRevealed = state.revealedLies.every(Boolean);
-          const cardsHtml = liesData
-            .map((item, idx) => {
-              const revealed = state.revealedLies[idx];
-              return `
-                <button
-                  type="button"
-                  data-lie-index="${idx}"
-                  class="excuse-card w-full text-left rounded-2xl border p-4 cursor-pointer ${
-                    revealed
-                      ? 'revealed bg-rose-50/90 border-rose-300'
-                      : 'bg-white border-rose-200 hover:border-rose-400'
-                  }"
-                >
-                  <div class="flex items-start justify-between gap-3">
-                    <div class="flex-1">
-                      <p class="text-sm font-semibold ${
-                        revealed ? 'line-through text-rose-400' : 'text-rose-950'
-                      }">
-                        ${item.lie}
-                      </p>
-                      ${
-                        revealed
-                          ? `<p class="mt-2 text-sm text-rose-800 font-medium animate-pop">
-                               <span class="inline-block text-xs font-bold uppercase tracking-wide text-rose-500 mr-1">Truth:</span>
-                               ${item.truth}
-                             </p>`
-                          : `<p class="mt-1 text-xs text-rose-500 font-medium">Tap to call my bluff</p>`
-                      }
-                    </div>
-                    <span class="shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${
-                      revealed
-                        ? 'bg-rose-500 text-white'
-                        : 'bg-rose-100 text-rose-600'
-                    }">
-                      ${revealed ? '✓' : '?'}
-                    </span>
-                  </div>
-                </button>
-              `;
-            })
-            .join('');
-
-          container.innerHTML = `
-            <div class="animate-pop">
-              <div class="text-center mb-5">
-                <div class="mb-3">${faceSvg(allRevealed ? 'blush' : 'nervous')}</div>
-                <h1 class="font-display text-xl sm:text-2xl font-bold text-rose-950 mb-1.5">
-                  Tap the lies I hid behind
-                </h1>
-                <p class="text-xs sm:text-sm text-rose-900/75">
-                  I'm kinda tsun, so I kept faking it instead of just saying what I meant.
-                </p>
-              </div>
-
-              <div class="space-y-3 mb-6" id="liesList">
-                ${cardsHtml}
-              </div>
-
-              <div class="flex items-center justify-between gap-3">
-                <button
-                  id="backTo1Btn"
-                  type="button"
-                  class="text-sm font-semibold text-rose-500 hover:text-rose-700 px-3 py-2.5 rounded-xl transition cursor-pointer"
-                >
-                  ← Back
-                </button>
-                <button
-                  id="toStage3Btn"
-                  type="button"
-                  ${allRevealed ? '' : 'disabled'}
-                  class="flex-1 font-semibold py-3.5 px-6 rounded-2xl transition ${
-                    allRevealed
-                      ? 'bg-rose-500 hover:bg-rose-600 active:scale-[0.98] text-white shadow-lg shadow-rose-200 cursor-pointer'
-                      : 'bg-rose-100 text-rose-400 cursor-not-allowed'
-                  }"
-                >
-                  ${allRevealed ? 'Okay... read the real confession 💌' : `Break all 3 lies first (${state.revealedLies.filter(Boolean).length}/3)`}
-                </button>
-              </div>
-            </div>
-          `;
-
-          document.querySelectorAll('[data-lie-index]').forEach((btn) => {
-            btn.addEventListener('click', () => {
-              const idx = Number(btn.getAttribute('data-lie-index'));
-              if (!state.revealedLies[idx]) {
-                state.revealedLies[idx] = true;
-                render();
-              }
-            });
-          });
-
-          document.getElementById('backTo1Btn').addEventListener('click', () => {
-            state.stage = 1;
-            render();
-          });
-
-          document.getElementById('toStage3Btn').addEventListener('click', () => {
-            if (state.revealedLies.every(Boolean)) {
-              state.stage = 3;
-              render();
-            }
-          });
-          return;
-        }
-
-        if (state.stage === 3) {
-          const teaseLabels = [
-            'Wait, you\'re actually tsun? 😏',
-            'So you were blushing this whole time? 🤭',
-            'Okay fine, I like you too 💗'
-          ];
-          const teaseText = teaseLabels[Math.min(state.teaseClicks, teaseLabels.length - 1)];
-
-          container.innerHTML = `
-            <div class="animate-pop">
-              <div class="text-center mb-4">
-                ${faceSvg('blush')}
-                <h1 class="font-display text-2xl font-bold text-rose-950 mt-2">
-                  Okay, fine. Here's the truth.
-                </h1>
-              </div>
-
-              <div class="letter-paper bg-rose-50/50 border border-rose-200/80 rounded-2xl p-5 sm:p-6 text-sm sm:text-base text-rose-950 leading-8 mb-6 shadow-inner">
-                <p class="font-semibold text-rose-700 mb-2">Dear ${toDisplay},</p>
-                <p class="mb-3">
-                  I always lied about having someone else. There was never anyone else—not even once.
-                </p>
-                <p class="mb-3">
-                  I'm just kinda tsun, and pretending I didn't care or faking that I liked someone else
-                  was my way of hiding how nervous you actually make me. Every time I acted tough, I was
-                  just scared of being too obvious.
-                </p>
-                <p class="font-semibold text-rose-700">
-                  So... no more faking it. I really, genuinely like you. It's always been you.
-                </p>
-                ${
-                  psDisplay
-                    ? `<p class="mt-3 text-xs sm:text-sm italic text-rose-800/80">P.S. ${psDisplay}</p>`
-                    : ''
-                }
-                <p class="mt-4 text-right text-sm font-bold text-rose-900">— ${fromDisplay}</p>
-              </div>
-
-              <div class="flex flex-col gap-2.5">
-                <button
-                  id="acceptBtn"
-                  type="button"
-                  class="w-full bg-rose-500 hover:bg-rose-600 active:scale-[0.98] text-white font-semibold py-3.5 px-6 rounded-2xl shadow-lg shadow-rose-200 transition cursor-pointer"
-                >
-                  I like you too 💕
-                </button>
-                <button
-                  id="teaseBtn"
-                  type="button"
-                  class="w-full bg-white hover:bg-rose-50 text-rose-700 font-semibold py-3 px-5 rounded-2xl border border-rose-200 transition cursor-pointer"
-                >
-                  ${teaseText}
-                </button>
-              </div>
-            </div>
-          `;
-
-          document.getElementById('acceptBtn').addEventListener('click', () => {
-            state.stage = 4;
-            render();
-            fireConfetti();
-          });
-
-          document.getElementById('teaseBtn').addEventListener('click', () => {
-            if (state.teaseClicks === 0) {
-              state.teaseClicks = 1;
-              shakeCard();
-              showToast('S-Shut up!! Don\'t laugh at me, I\'m being serious here!');
-              render();
-            } else if (state.teaseClicks === 1) {
-              state.teaseClicks = 2;
-              shakeCard();
-              showToast('Stop teasing me!! My face is already burning... just say yes!');
-              render();
-            } else {
-              state.stage = 4;
-              render();
-              fireConfetti();
-            }
-          });
-          return;
-        }
-
-        // Stage 4: Accepted / Sweet Ending
-        container.innerHTML = `
-          <div class="text-center animate-pop">
-            <div class="mb-4">${faceSvg('happy')}</div>
-            <span class="inline-block text-xs font-bold uppercase tracking-widest text-rose-600 bg-rose-100 px-3.5 py-1 rounded-full mb-3">
-              Officially Done Faking It ♥
-            </span>
-            <h1 class="font-display text-2xl sm:text-3xl font-bold text-rose-950 mb-3">
-              W-Wait, really?!
-            </h1>
-            <p class="text-sm sm:text-base text-rose-900/85 leading-relaxed mb-6">
-              Okay... I'm actually smiling way too hard right now. No more lying about having
-              someone else, and no more pretending I don't care. Thank you for seeing through my tsun side.
-            </p>
-
-            <div class="bg-gradient-to-br from-rose-50 to-pink-50 border border-rose-200 rounded-2xl p-4 mb-6 text-left text-xs sm:text-sm text-rose-900 space-y-1.5">
-              <div class="flex justify-between">
-                <span class="text-rose-600 font-semibold">Fake "someone else" count:</span>
-                <span class="font-bold">0 (retired forever)</span>
-              </div>
-              <div class="flex justify-between">
-                <span class="text-rose-600 font-semibold">Tsun defense wall:</span>
-                <span class="font-bold">0% (completely gone)</span>
-              </div>
-              <div class="flex justify-between">
-                <span class="text-rose-600 font-semibold">Who it's actually been:</span>
-                <span class="font-bold text-rose-600">${toDisplay} ♥</span>
-              </div>
-            </div>
-
-            <div class="flex flex-col sm:flex-row gap-3">
-              <button
-                id="celebrateAgainBtn"
-                type="button"
-                class="flex-1 bg-rose-500 hover:bg-rose-600 active:scale-[0.98] text-white font-semibold py-3 px-5 rounded-2xl shadow-md shadow-rose-200 transition cursor-pointer"
-              >
-                Celebrate again 🎉
-              </button>
-              <button
-                id="replayBtn"
-                type="button"
-                class="bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold py-3 px-5 rounded-2xl border border-rose-200 transition cursor-pointer"
-              >
-                Read again ↺
-              </button>
-            </div>
-          </div>
-        `;
-
-        document.getElementById('celebrateAgainBtn').addEventListener('click', () => {
-          fireConfetti();
-          showToast('Okay okay, I\'m still blushing! ♥');
-        });
-
-        document.getElementById('replayBtn').addEventListener('click', () => {
-          state.stage = 0;
-          state.revealedLies = [false, false, false];
-          state.teaseClicks = 0;
-          render();
-        });
-      }
-
-      // Customize modal handlers
-      const modal = document.getElementById('customizeModal');
-      const toInput = document.getElementById('toNameInput');
-      const fromInput = document.getElementById('fromNameInput');
-      const psInput = document.getElementById('psInput');
-
-      function openModal() {
-        toInput.value = state.config.toName;
-        fromInput.value = state.config.fromName;
-        psInput.value = state.config.psLine;
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      }
-
-      function closeModal() {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      }
-
-      document.getElementById('openCustomizeBtn').addEventListener('click', openModal);
-      document.getElementById('closeCustomizeBtn').addEventListener('click', closeModal);
-      modal.addEventListener('click', (e) => {
-        if (e.target === modal) closeModal();
       });
 
-      document.getElementById('customizeForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        state.config = {
-          toName: toInput.value.trim(),
-          fromName: fromInput.value.trim(),
-          psLine: psInput.value.trim()
-        };
-        saveConfig(state.config);
-        closeModal();
-        render();
-        showToast('Confession updated!');
-      });
+      // Spawn floating petal particles on click
+      createPetalBurst(e.clientX || window.innerWidth / 2, e.clientY || window.innerHeight / 2);
+    });
 
-      document.getElementById('resetCustomBtn').addEventListener('click', () => {
-        state.config = { ...defaultConfig };
-        saveConfig(state.config);
-        toInput.value = state.config.toName;
-        fromInput.value = state.config.fromName;
-        psInput.value = state.config.psLine;
-        render();
-        showToast('Reset to defaults');
-      });
+    /* ========================================================
+       Canvas Ambient Floating Stardust & Soft Petals
+    ======================================================== */
+    const canvas = document.getElementById('bg-canvas');
+    const ctx = canvas.getContext('2d');
+    let width = canvas.width = window.innerWidth;
+    let height = canvas.height = window.innerHeight;
 
-      initFloaters();
-      render();
-    })();
+    window.addEventListener('resize', () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    });
+
+    const particles = [];
+    for (let i = 0; i < 45; i++) {
+      particles.push({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        radius: Math.random() * 2 + 0.8,
+        color: ['#fce7ee', '#f4a6b8', '#ebd29f'][Math.floor(Math.random() * 3)],
+        speedY: Math.random() * 0.4 + 0.2,
+        speedX: (Math.random() - 0.5) * 0.3,
+        alpha: Math.random() * 0.6 + 0.2,
+        swayAngle: Math.random() * Math.PI * 2
+      });
+    }
+
+    function animateBg() {
+      ctx.clearRect(0, 0, width, height);
+      particles.forEach(p => {
+        p.swayAngle += 0.02;
+        p.y -= p.speedY;
+        p.x += Math.sin(p.swayAngle) * 0.4 + p.speedX;
+
+        if (p.y < -10) {
+          p.y = height + 10;
+          p.x = Math.random() * width;
+        }
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = p.alpha;
+        ctx.fill();
+      });
+      requestAnimationFrame(animateBg);
+    }
+    animateBg();
+
+    function createPetalBurst(originX, originY) {
+      for (let i = 0; i < 16; i++) {
+        const el = document.createElement('div');
+        el.textContent = ['🌸', '✨', '💖', ' petal '][Math.floor(Math.random() * 3)];
+        el.style.position = 'fixed';
+        el.style.left = originX + 'px';
+        el.style.top = originY + 'px';
+        el.style.fontSize = (Math.random() * 12 + 12) + 'px';
+        el.style.pointerEvents = 'none';
+        el.style.zIndex = '999';
+        el.style.transition = 'all 1.2s cubic-bezier(0.16, 1, 0.3, 1)';
+        document.body.appendChild(el);
+
+        const angle = Math.random() * Math.PI * 2;
+        const dist = Math.random() * 120 + 40;
+        const targetX = originX + Math.cos(angle) * dist;
+        const targetY = originY + Math.sin(angle) * dist;
+
+        requestAnimationFrame(() => {
+          el.style.transform = `translate(${targetX - originX}px, ${targetY - originY}px) scale(0)`;
+          el.style.opacity = '0';
+        });
+
+        setTimeout(() => el.remove(), 1200);
+      }
+    }
+
+    /* ========================================================
+       Letter Modal Controls
+    ======================================================== */
+    const openBtn = document.getElementById('openLetterBtn');
+    const closeBtn = document.getElementById('closeLetterBtn');
+    const letterModal = document.getElementById('letterModal');
+
+    openBtn.addEventListener('click', () => letterModal.classList.add('active'));
+    closeBtn.addEventListener('click', () => letterModal.classList.remove('active'));
+    letterModal.addEventListener('click', (e) => {
+      if (e.target === letterModal) letterModal.classList.remove('active');
+    });
+
+    /* ========================================================
+       Music Box Audio Synthesis (Web Audio API)
+    ======================================================== */
+    let audioCtx = null;
+    let isPlaying = false;
+    let audioInterval = null;
+
+    const notes = [
+      261.63, // C4
+      293.66, // D4
+      329.63, // E4
+      392.00, // G4
+      440.00, // A4
+      523.25, // C5
+      587.33, // D5
+      659.25  // E5
+    ];
+
+    const melody = [
+      { n: 2, d: 0.6 }, { n: 4, d: 0.6 }, { n: 5, d: 0.8 }, { n: 4, d: 0.6 },
+      { n: 3, d: 0.6 }, { n: 2, d: 0.8 }, { n: 0, d: 0.6 }, { n: 1, d: 0.6 },
+      { n: 2, d: 1.0 }, { n: 0, d: 0.6 }, { n: 4, d: 0.8 }, { n: 5, d: 1.2 }
+    ];
+
+    function playChime(freq, duration) {
+      if (!audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+      gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.18, audioCtx.currentTime + 0.05);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    const audioBtn = document.getElementById('audioBtn');
+    const audioLabel = document.getElementById('audioLabel');
+
+    function toggleAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+
+      if (isPlaying) {
+        clearInterval(audioInterval);
+        isPlaying = false;
+        audioBtn.classList.remove('playing');
+        audioLabel.textContent = 'quiet melody';
+      } else {
+        isPlaying = true;
+        audioBtn.classList.add('playing');
+        audioLabel.textContent = 'playing softly';
+        
+        let step = 0;
+        audioInterval = setInterval(() => {
+          const noteData = melody[step % melody.length];
+          playChime(notes[noteData.n], noteData.d);
+          step++;
+        }, 900);
+      }
+    }
+
+    audioBtn.addEventListener('click', toggleAudio);
   </script>
 </body>
 </html>
