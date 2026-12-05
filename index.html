@@ -1,722 +1,1156 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tristan</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=Montserrat:wght@200;300;400;500&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg-top: #151019;
-      --bg-bottom: #09050d;
-      --pink-soft: #f7c5d2;
-      --pink-main: #f08ea4;
-      --pink-deep: #c44d68;
-      --petal-light: #fce7ee;
-      --petal-mid: #f4a6b8;
-      --petal-dark: #d9537f;
-      --gold-accent: #ebd29f;
-      --text-muted: rgba(247, 197, 210, 0.7);
-      --card-bg: rgba(30, 20, 36, 0.45);
-      --card-border: rgba(240, 142, 164, 0.2);
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tristan</title>
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      user-select: none;
-      -webkit-tap-highlight-color: transparent;
-    }
+    <!-- Google Fonts: Playfair Display (Headings) & Quicksand (Body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    body {
-      min-height: 100vh;
-      background: radial-gradient(circle at 50% 30%, #2b1828 0%, var(--bg-top) 45%, var(--bg-bottom) 100%);
-      font-family: 'Montserrat', sans-serif;
-      color: #fff;
-      overflow-x: hidden;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      position: relative;
-    }
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cream: '#FFFDF9',
+                        blushLight: '#FCE4EC',
+                        blushMid: '#F8BBD0',
+                        blushDeep: '#EC407A',
+                        roseWarm: '#D81B60',
+                        velvet: '#9B1B30',
+                        velvetDark: '#7D1426',
+                        pistachio: '#A8C686',
+                        pistachioLight: '#E8F3DC',
+                        pistachioDark: '#5E7E3E',
+                        charcoal: '#3E2F35',
+                        muted: '#7B6870',
+                    },
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'Georgia', 'serif'],
+                        sans: ['"Quicksand"', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
 
-    /* Ambient Stardust Canvas */
-    #bg-canvas {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 1;
-    }
+    <style>
+        body {
+            background-color: #FFFDF9;
+            background-image:
+                radial-gradient(circle at 12% 10%, rgba(252, 228, 236, 0.8) 0%, transparent 45%),
+                radial-gradient(circle at 88% 88%, rgba(232, 243, 220, 0.65) 0%, transparent 45%),
+                radial-gradient(circle at 85% 15%, rgba(248, 187, 208, 0.35) 0%, transparent 35%);
+            color: #3E2F35;
+            font-family: 'Quicksand', sans-serif;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
 
-    .container {
-      position: relative;
-      z-index: 10;
-      width: 100%;
-      max-width: 640px;
-      padding: 40px 24px 30px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-    }
+        /* Background Canvas for Floating Petals & Celebration */
+        #bg-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
 
-    /* Floating music control */
-    .audio-toggle {
-      position: fixed;
-      top: 24px;
-      right: 24px;
-      z-index: 100;
-      background: rgba(35, 20, 38, 0.6);
-      border: 1px solid var(--card-border);
-      backdrop-filter: blur(12px);
-      border-radius: 30px;
-      padding: 8px 16px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      cursor: pointer;
-      color: var(--pink-soft);
-      font-size: 0.75rem;
-      letter-spacing: 1px;
-      transition: all 0.3s ease;
-    }
-    .audio-toggle:hover {
-      background: rgba(55, 30, 60, 0.8);
-      border-color: var(--pink-main);
-      transform: translateY(-2px);
-    }
-    .music-waves {
-      display: flex;
-      align-items: flex-end;
-      gap: 3px;
-      height: 12px;
-    }
-    .music-waves span {
-      width: 2px;
-      background: var(--pink-main);
-      border-radius: 1px;
-      height: 3px;
-      transition: height 0.2s ease;
-    }
-    .audio-toggle.playing .music-waves span:nth-child(1) { animation: wave 1s infinite ease-in-out; }
-    .audio-toggle.playing .music-waves span:nth-child(2) { animation: wave 1.2s infinite ease-in-out 0.2s; }
-    .audio-toggle.playing .music-waves span:nth-child(3) { animation: wave 0.8s infinite ease-in-out 0.4s; }
+        /* Smooth View Transitions */
+        .view-section {
+            transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+            width: 100%;
+        }
 
-    @keyframes wave {
-      0%, 100% { height: 3px; }
-      50% { height: 12px; }
-    }
+        .view-hidden {
+            display: none;
+            opacity: 0;
+            transform: translateY(14px);
+        }
 
-    /* Flower Area */
-    .flower-wrap {
-      position: relative;
-      width: 320px;
-      height: 340px;
-      margin: 10px auto 15px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
+        .view-visible {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+            animation: fadeSlideIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
 
-    .flower-glow {
-      position: absolute;
-      width: 200px;
-      height: 200px;
-      background: radial-gradient(circle, rgba(240, 142, 164, 0.35) 0%, rgba(196, 77, 104, 0.1) 50%, transparent 70%);
-      filter: blur(20px);
-      animation: pulseGlow 4s infinite ease-in-out;
-      border-radius: 50%;
-      pointer-events: none;
-    }
+        @keyframes fadeSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(16px) scale(0.99);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
 
-    @keyframes pulseGlow {
-      0%, 100% { transform: scale(0.9); opacity: 0.6; }
-      50% { transform: scale(1.2); opacity: 0.95; }
-    }
+        /* Glassmorphic Paper Card */
+        .paper-card {
+            background: rgba(255, 253, 249, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(248, 187, 208, 0.65);
+            box-shadow: 0 12px 38px -14px rgba(236, 64, 122, 0.14);
+        }
 
-    .lily-svg {
-      width: 100%;
-      height: 100%;
-      filter: drop-shadow(0 10px 25px rgba(240, 142, 164, 0.35));
-      animation: gentleSway 6s infinite ease-in-out;
-      transform-origin: bottom center;
-      transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-    .flower-wrap:hover .lily-svg {
-      transform: scale(1.05);
-    }
+        /* Gentle Pulse for Locked Lily Buds */
+        @keyframes budPulse {
+            0%, 100% { transform: scale(1); opacity: 0.92; }
+            50% { transform: scale(1.04); opacity: 1; }
+        }
+        .bud-pulse {
+            animation: budPulse 3.6s ease-in-out infinite;
+        }
 
-    @keyframes gentleSway {
-      0%, 100% { transform: rotate(0deg); }
-      33% { transform: rotate(1.8deg); }
-      66% { transform: rotate(-1.5deg); }
-    }
+        /* Soft Glow for Unlocked Lily Card */
+        @keyframes softGlow {
+            0%, 100% { box-shadow: 0 10px 30px -10px rgba(236, 64, 122, 0.25); }
+            50% { box-shadow: 0 14px 38px -8px rgba(236, 64, 122, 0.42); }
+        }
+        .lily-unlocked-card {
+            animation: softGlow 3.2s ease-in-out infinite;
+        }
 
-    .bloom-hint {
-      font-size: 0.72rem;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      margin-bottom: 25px;
-      opacity: 0.8;
-      transition: opacity 0.3s;
-    }
+        /* Equalizer Bars for Music Pill */
+        .eq-bar {
+            width: 3px;
+            border-radius: 9999px;
+            background-color: #EC407A;
+            height: 6px;
+            transition: height 0.2s ease;
+        }
+        .playing .eq-bar-1 { animation: eqBounce 0.75s ease-in-out infinite; }
+        .playing .eq-bar-2 { animation: eqBounce 0.6s ease-in-out 0.15s infinite; }
+        .playing .eq-bar-3 { animation: eqBounce 0.85s ease-in-out 0.3s infinite; }
 
-    /* Timer Section */
-    .timer-container {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 12px;
-      width: 100%;
-      max-width: 480px;
-      margin-bottom: 30px;
-    }
+        @keyframes eqBounce {
+            0%, 100% { height: 5px; }
+            50% { height: 15px; }
+        }
 
-    .time-card {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      backdrop-filter: blur(16px);
-      border-radius: 16px;
-      padding: 16px 8px;
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3), inset 0 0 12px rgba(240, 142, 164, 0.05);
-      position: relative;
-      overflow: hidden;
-      transition: transform 0.3s ease, border-color 0.3s ease;
-    }
-    .time-card:hover {
-      transform: translateY(-3px);
-      border-color: rgba(240, 142, 164, 0.4);
-    }
+        /* Floating Musical Notes inside Week 1 Player */
+        @keyframes floatNote {
+            0% { transform: translateY(0) translateX(0) scale(0.8); opacity: 0; }
+            25% { opacity: 0.9; }
+            100% { transform: translateY(-28px) translateX(8px) scale(1.1); opacity: 0; }
+        }
+        .music-note {
+            opacity: 0;
+            pointer-events: none;
+        }
+        .playing .music-note-1 { animation: floatNote 2.2s ease-out infinite; }
+        .playing .music-note-2 { animation: floatNote 2.6s ease-out 0.7s infinite; }
+        .playing .music-note-3 { animation: floatNote 2.4s ease-out 1.4s infinite; }
 
-    .time-card::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(247, 197, 210, 0.4), transparent);
-    }
+        /* Week 1 Blooming Lily Animation */
+        .hero-lily-petal {
+            transform-origin: 120px 135px;
+            transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .hero-lily.bloomed .p-back-left   { transform: rotate(-56deg) scale(1); }
+        .hero-lily.bloomed .p-back-right  { transform: rotate(56deg) scale(1); }
+        .hero-lily.bloomed .p-back-top    { transform: rotate(0deg) scale(1.04) translateY(-5px); }
+        .hero-lily.bloomed .p-front-left  { transform: rotate(-110deg) scale(0.95); }
+        .hero-lily.bloomed .p-front-right { transform: rotate(110deg) scale(0.95); }
+        .hero-lily.bloomed .p-front-bot   { transform: rotate(180deg) scale(0.92); }
 
-    .num {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 2.8rem;
-      font-weight: 400;
-      line-height: 1;
-      color: #fff;
-      text-shadow: 0 2px 10px rgba(240, 142, 164, 0.5);
-    }
+        .hero-lily:not(.bloomed) .p-back-left   { transform: rotate(-16deg) scale(0.75); }
+        .hero-lily:not(.bloomed) .p-back-right  { transform: rotate(16deg) scale(0.75); }
+        .hero-lily:not(.bloomed) .p-back-top    { transform: rotate(0deg) scale(0.78); }
+        .hero-lily:not(.bloomed) .p-front-left  { transform: rotate(-10deg) scale(0.7); }
+        .hero-lily:not(.bloomed) .p-front-right { transform: rotate(10deg) scale(0.7); }
+        .hero-lily:not(.bloomed) .p-front-bot   { transform: rotate(0deg) scale(0.65); }
 
-    .lbl {
-      font-size: 0.65rem;
-      font-weight: 300;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      color: var(--pink-soft);
-      margin-top: 6px;
-      opacity: 0.85;
-    }
+        /* Sweet Treats Drop-In Animation */
+        .treat-item {
+            opacity: 0;
+            transform: translateY(-28px) scale(0.85);
+            transform-box: fill-box;
+            transform-origin: center bottom;
+            transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .treat-item.added {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
 
-    .quiet-quote {
-      font-family: 'Cormorant Garamond', serif;
-      font-style: italic;
-      font-size: 1.25rem;
-      color: rgba(255, 255, 255, 0.85);
-      line-height: 1.6;
-      max-width: 460px;
-      margin-bottom: 25px;
-    }
-
-    /* Secret Letter Trigger */
-    .letter-btn {
-      background: transparent;
-      border: 1px solid var(--card-border);
-      color: var(--pink-soft);
-      padding: 10px 24px;
-      border-radius: 25px;
-      font-size: 0.8rem;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      cursor: pointer;
-      backdrop-filter: blur(10px);
-      transition: all 0.3s ease;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .letter-btn:hover {
-      background: rgba(240, 142, 164, 0.15);
-      border-color: var(--pink-main);
-      color: #fff;
-      box-shadow: 0 0 20px rgba(240, 142, 164, 0.3);
-      transform: translateY(-2px);
-    }
-
-    /* Modal Letter */
-    .letter-modal {
-      position: fixed;
-      inset: 0;
-      background: rgba(10, 6, 14, 0.85);
-      backdrop-filter: blur(12px);
-      z-index: 200;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.4s ease;
-    }
-    .letter-modal.active {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .letter-content {
-      background: #1c1421;
-      border: 1px solid rgba(240, 142, 164, 0.35);
-      width: 100%;
-      max-width: 480px;
-      padding: 40px 32px;
-      border-radius: 20px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 30px rgba(240, 142, 164, 0.15);
-      position: relative;
-      transform: scale(0.92);
-      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-      text-align: left;
-    }
-    .letter-modal.active .letter-content {
-      transform: scale(1);
-    }
-
-    .modal-close {
-      position: absolute;
-      top: 16px;
-      right: 20px;
-      background: none;
-      border: none;
-      color: var(--text-muted);
-      font-size: 1.5rem;
-      cursor: pointer;
-      transition: color 0.2s;
-    }
-    .modal-close:hover {
-      color: #fff;
-    }
-
-    .letter-content h3 {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 1.8rem;
-      color: var(--pink-soft);
-      font-weight: 400;
-      margin-bottom: 18px;
-    }
-
-    .letter-content p {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 1.15rem;
-      line-height: 1.8;
-      color: rgba(255, 255, 255, 0.88);
-      margin-bottom: 14px;
-    }
-
-    .letter-content .sign-off {
-      text-align: right;
-      font-style: italic;
-      color: var(--pink-main);
-      margin-top: 24px;
-      font-size: 1.3rem;
-    }
-
-    footer {
-      font-size: 0.7rem;
-      color: rgba(247, 197, 210, 0.4);
-      letter-spacing: 2px;
-      padding-bottom: 16px;
-      z-index: 10;
-    }
-
-    @media (max-width: 480px) {
-      .num { font-size: 2.2rem; }
-      .lbl { font-size: 0.55rem; letter-spacing: 1px; }
-      .flower-wrap { width: 260px; height: 280px; }
-      .time-card { padding: 12px 4px; border-radius: 12px; }
-      .timer-container { gap: 8px; }
-      .quiet-quote { font-size: 1.05rem; }
-    }
-  </style>
+        /* Toast Notification */
+        #garden-toast {
+            transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+    </style>
 </head>
-<body>
+<body class="min-h-screen relative selection:bg-blushLight selection:text-charcoal pb-12">
 
-  <canvas id="bg-canvas"></canvas>
+    <!-- Floating Pink Lily Petals & Celebration Confetti Canvas -->
+    <canvas id="bg-canvas"></canvas>
 
-  <button class="audio-toggle" id="audioBtn" title="Play quiet melody">
-    <div class="music-waves">
-      <span></span><span></span><span></span>
-    </div>
-    <span id="audioLabel">quiet melody</span>
-  </button>
-
-  <div class="container">
-    <div class="flower-wrap" id="flowerWrap" title="Touch the lily to bloom">
-      <div class="flower-glow"></div>
-      <svg class="lily-svg" viewBox="0 0 300 320" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="stemGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#557551"/>
-            <stop offset="100%" stop-color="#2a3c27"/>
-          </linearGradient>
-          <linearGradient id="leafGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#72946c"/>
-            <stop offset="100%" stop-color="#3d5738"/>
-          </linearGradient>
-          <linearGradient id="petalGrad1" x1="0" y1="1" x2="0" y2="0">
-            <stop offset="0%" stop-color="#fae2eb"/>
-            <stop offset="45%" stop-color="#f08ea4"/>
-            <stop offset="85%" stop-color="#d64d72"/>
-            <stop offset="100%" stop-color="#ba355b"/>
-          </linearGradient>
-          <linearGradient id="petalGrad2" x1="0.5" y1="1" x2="0.5" y2="0">
-            <stop offset="0%" stop-color="#fdf0f4"/>
-            <stop offset="50%" stop-color="#f5a4b8"/>
-            <stop offset="90%" stop-color="#dd587d"/>
-            <stop offset="100%" stop-color="#c43d63"/>
-          </linearGradient>
-          <filter id="glow">
-            <feGaussianBlur stdDeviation="3.5" result="coloredBlur"/>
-            <feMerge>
-              <feMergeNode in="coloredBlur"/>
-              <feMergeNode in="SourceGraphic"/>
-            </feMerge>
-          </filter>
-        </defs>
-
-        <!-- Stems & Leaves -->
-        <path d="M150 180 Q148 240 152 315" stroke="url(#stemGrad)" stroke-width="7" fill="none" stroke-linecap="round"/>
-        <path d="M150 240 Q110 230 85 248 Q118 265 149 250" fill="url(#leafGrad)" opacity="0.85"/>
-        <path d="M152 260 Q195 250 220 270 Q185 285 151 270" fill="url(#leafGrad)" opacity="0.85"/>
-
-        <!-- Back Petals -->
-        <g id="backPetals">
-          <path class="petal petal-back-1" d="M150 180 C110 130 90 70 115 35 C135 65 145 125 150 180 Z" fill="url(#petalGrad1)" opacity="0.9"/>
-          <path class="petal petal-back-2" d="M150 180 C190 130 210 70 185 35 C165 65 155 125 150 180 Z" fill="url(#petalGrad1)" opacity="0.9"/>
-          <path class="petal petal-back-top" d="M150 180 C135 110 130 50 150 15 C170 50 165 110 150 180 Z" fill="url(#petalGrad2)"/>
-        </g>
-
-        <!-- Side Petals -->
-        <g id="sidePetals">
-          <path class="petal petal-left" d="M150 180 C100 165 40 155 25 130 C55 120 110 145 150 180 Z" fill="url(#petalGrad2)"/>
-          <path class="petal petal-right" d="M150 180 C200 165 260 155 275 130 C245 120 190 145 150 180 Z" fill="url(#petalGrad2)"/>
-        </g>
-
-        <!-- Front Center Petal -->
-        <path class="petal petal-front" d="M150 180 C130 195 120 235 150 250 C180 235 170 195 150 180 Z" fill="url(#petalGrad1)" opacity="0.95"/>
-
-        <!-- Lily Freckles / Texture -->
-        <g fill="#7e1c36" opacity="0.6">
-          <circle cx="145" cy="140" r="1.5"/>
-          <circle cx="154" cy="135" r="1.2"/>
-          <circle cx="148" cy="120" r="1.4"/>
-          <circle cx="152" cy="105" r="1.2"/>
-          <circle cx="138" cy="150" r="1.3"/>
-          <circle cx="162" cy="148" r="1.4"/>
-          <circle cx="125" cy="155" r="1.2"/>
-          <circle cx="175" cy="155" r="1.2"/>
-        </g>
-
-        <!-- Lily Pistil and Stamens -->
-        <g stroke="#d88fa5" stroke-width="2" stroke-linecap="round" fill="none">
-          <path d="M150 180 Q142 140 135 110"/>
-          <path d="M150 180 Q146 135 143 100"/>
-          <path d="M150 180 Q150 130 150 95"/>
-          <path d="M150 180 Q154 135 157 100"/>
-          <path d="M150 180 Q158 140 165 110"/>
-        </g>
-
-        <!-- Anthers (Gold pollen tips) -->
-        <g fill="#c98a3c" filter="url(#glow)">
-          <ellipse cx="134" cy="108" rx="4.5" ry="2.2" transform="rotate(-30 134 108)"/>
-          <ellipse cx="143" cy="98" rx="4.5" ry="2" transform="rotate(-15 143 98)"/>
-          <ellipse cx="150" cy="93" rx="5" ry="2.2"/>
-          <ellipse cx="158" cy="98" rx="4.5" ry="2" transform="rotate(15 158 98)"/>
-          <ellipse cx="166" cy="108" rx="4.5" ry="2.2" transform="rotate(30 166 108)"/>
-        </g>
-      </svg>
+    <!-- ========================================================= -->
+    <!-- FLOATING TOP-RIGHT MUSIC CONTROL PILL                     -->
+    <!-- ========================================================= -->
+    <div class="fixed top-4 right-4 z-50">
+        <button id="global-music-pill" class="flex items-center gap-2.5 px-3.5 py-2 rounded-full bg-cream/90 backdrop-blur-md border border-blushMid shadow-md shadow-blushMid/30 hover:bg-blushLight/60 transition-all duration-200 active:scale-95 focus:outline-none focus:ring-2 focus:ring-blushDeep/40" aria-label="Toggle garden music">
+            <span id="global-music-icon" class="text-blushDeep flex items-center justify-center">
+                <!-- Play Icon -->
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M8 5.14v14l11-7-11-7z"/>
+                </svg>
+            </span>
+            <span id="global-music-text" class="text-xs font-semibold text-charcoal tracking-wide">Play Music</span>
+            <div class="flex items-end gap-[2.5px] h-4 w-3.5 justify-center">
+                <span class="eq-bar eq-bar-1"></span>
+                <span class="eq-bar eq-bar-2"></span>
+                <span class="eq-bar eq-bar-3"></span>
+            </div>
+        </button>
     </div>
 
-    <div class="bloom-hint">touch the lily to let it bloom</div>
-
-    <!-- Minimalist Timer Grid (Pure Countdown Only, No Date Displayed) -->
-    <div class="timer-container">
-      <div class="time-card">
-        <div class="num" id="d">0000</div>
-        <div class="lbl">Days</div>
-      </div>
-      <div class="time-card">
-        <div class="num" id="h">00</div>
-        <div class="lbl">Hours</div>
-      </div>
-      <div class="time-card">
-        <div class="num" id="m">00</div>
-        <div class="lbl">Minutes</div>
-      </div>
-      <div class="time-card">
-        <div class="num" id="s">00</div>
-        <div class="lbl">Seconds</div>
-      </div>
+    <!-- ========================================================= -->
+    <!-- GENTLE TOAST NOTIFICATION (FOR LOCKED LILIES)             -->
+    <!-- ========================================================= -->
+    <div id="garden-toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 translate-y-4 opacity-0 pointer-events-none z-50 w-[90%] max-w-sm">
+        <div class="bg-charcoal/95 text-cream px-5 py-3.5 rounded-2xl shadow-xl border border-blushMid/30 text-center text-sm font-medium flex items-center justify-center gap-2">
+            <span id="garden-toast-text">This lily is still growing... check back next week! 🌱🌸</span>
+        </div>
     </div>
 
-    <p class="quiet-quote">
-      "Holding every second quietly, until the day arrives."
-    </p>
+    <!-- ========================================================= -->
+    <!-- MAIN CONTAINER                                            -->
+    <!-- ========================================================= -->
+    <div class="relative z-10 w-full max-w-2xl mx-auto px-4 sm:px-6 pt-16 sm:pt-20">
 
-    <button class="letter-btn" id="openLetterBtn">
-      <span>a quiet note for you</span>
-      <span style="font-size: 1rem;">🌸</span>
-    </button>
-  </div>
+        <!-- ===================================================== -->
+        <!-- VIEW 1: THE PINK LILY GARDEN (MAIN HUB MENU)          -->
+        <!-- ===================================================== -->
+        <section id="view-garden" class="view-section view-visible">
+            <!-- Header & Welcome -->
+            <header class="text-center mb-9 sm:mb-11">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-blushLight/80 border border-blushMid/60 text-velvet text-xs font-semibold tracking-wider uppercase mb-3">
+                    <span>🌸</span>
+                    <span>A quiet corner for you</span>
+                </div>
+                <h1 class="font-serif text-4xl sm:text-5xl font-semibold text-charcoal tracking-tight mb-3">
+                    For Anika
+                </h1>
+                <p class="text-muted text-sm sm:text-base max-w-md mx-auto leading-relaxed">
+                    A quiet space blooming just for you, one petal at a time 🌸
+                </p>
+            </header>
 
-  <footer>
-    TRISTAN
-  </footer>
+            <!-- Weekly Pink Lilies Grid (Dynamically rendered from WEEKS_CONFIG) -->
+            <div id="lily-menu-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 mb-6">
+                <!-- Cards injected by JS -->
+            </div>
 
-  <!-- Shy Letter Modal -->
-  <div class="letter-modal" id="letterModal">
-    <div class="letter-content">
-      <button class="modal-close" id="closeLetterBtn">&times;</button>
-      <h3>Anika,</h3>
-      <p>
-        I know I get shy, and words don't always come out as effortlessly as I want them to when I'm around you.
-      </p>
-      <p>
-        So I built this quiet garden instead. Even if time takes patience, every single second counted here is a reminder of how special your smile is to me.
-      </p>
-      <p>
-        Whenever you visit this lily, I hope it brings a gentle smile to your day.
-      </p>
-      <div class="sign-off">— Tristan</div>
+            <!-- Permanent Bonus Menu Card: Sweet Treats Corner -->
+            <button id="btn-open-treats" class="w-full text-left paper-card rounded-3xl p-5 sm:p-6 hover:border-pistachio hover:shadow-lg transition-all duration-300 active:scale-[0.99] group flex items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <!-- Mini Red Velvet & Pistachio Icon Badge -->
+                    <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-blushLight to-pistachioLight border border-blushMid/50 flex items-center justify-center shrink-0 shadow-inner group-hover:scale-105 transition-transform duration-300">
+                        <span class="text-2xl sm:text-3xl">🍰🍨</span>
+                    </div>
+                    <div>
+                        <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-pistachioDark bg-pistachioLight px-2.5 py-0.5 rounded-full mb-1">
+                            Always Open
+                        </span>
+                        <h2 class="font-serif text-xl sm:text-2xl font-semibold text-charcoal group-hover:text-velvet transition-colors">
+                            Sweet Treats Corner
+                        </h2>
+                        <p class="text-xs sm:text-sm text-muted mt-0.5">
+                            Red Velvet cake & Pistachio ice cream, anytime you want
+                        </p>
+                    </div>
+                </div>
+                <div class="w-9 h-9 rounded-full bg-blushLight/80 text-velvet flex items-center justify-center shrink-0 group-hover:bg-blushDeep group-hover:text-white transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                    </svg>
+                </div>
+            </button>
+
+            <footer class="text-center mt-10 text-xs text-muted/80">
+                Made with a little bit of shyness & a lot of care 🌸
+            </footer>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- VIEW 2: WEEKLY LILY NOTE VIEW (E.G. WEEK 1)           -->
+        <!-- ===================================================== -->
+        <section id="view-week" class="view-section view-hidden">
+            <!-- Back Button -->
+            <div class="mb-5">
+                <button class="btn-back-garden inline-flex items-center gap-2 px-4 py-2 rounded-full bg-cream/90 border border-blushMid/70 text-charcoal hover:text-blushDeep hover:bg-blushLight/40 text-sm font-semibold shadow-sm transition-all active:scale-95">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/>
+                    </svg>
+                    <span>Back to Garden</span>
+                </button>
+            </div>
+
+            <!-- Main Week Paper Card -->
+            <div class="paper-card rounded-3xl p-6 sm:p-10 text-center">
+                <span id="week-view-badge" class="inline-block px-3.5 py-1 rounded-full bg-blushLight text-velvet text-xs font-bold uppercase tracking-wider mb-2">
+                    Week 1
+                </span>
+                <h2 id="week-view-title" class="font-serif text-3xl sm:text-4xl font-semibold text-charcoal mb-4">
+                    A Little Note
+                </h2>
+
+                <!-- Animated Blooming Pink Lily SVG -->
+                <div class="relative w-48 h-48 mx-auto my-2 flex items-center justify-center">
+                    <div class="absolute inset-4 rounded-full bg-gradient-to-tr from-blushLight via-blushMid/60 to-transparent blur-2xl pointer-events-none"></div>
+                    <svg id="hero-lily-svg" class="hero-lily w-full h-full relative z-10 overflow-visible" viewBox="0 0 240 240">
+                        <defs>
+                            <linearGradient id="heroPetalOuter" x1="0%" y1="100%" x2="0%" y2="0%">
+                                <stop offset="0%" stop-color="#D81B60"/>
+                                <stop offset="35%" stop-color="#F06292"/>
+                                <stop offset="80%" stop-color="#F8BBD0"/>
+                                <stop offset="100%" stop-color="#FFF5F8"/>
+                            </linearGradient>
+                            <linearGradient id="heroPetalInner" x1="0%" y1="100%" x2="0%" y2="0%">
+                                <stop offset="0%" stop-color="#EC407A"/>
+                                <stop offset="45%" stop-color="#F48FB1"/>
+                                <stop offset="85%" stop-color="#FCE4EC"/>
+                                <stop offset="100%" stop-color="#FFFFFF"/>
+                            </linearGradient>
+                            <linearGradient id="heroLeafGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#5E7E3E"/>
+                                <stop offset="100%" stop-color="#A8C686"/>
+                            </linearGradient>
+                        </defs>
+
+                        <!-- Stem & Leaves -->
+                        <path d="M120 142 Q118 188 122 230" stroke="#7B9B59" stroke-width="5" stroke-linecap="round" fill="none"/>
+                        <path d="M120 198 Q86 185 74 164 Q98 170 120 186 Z" fill="url(#heroLeafGrad)"/>
+                        <path d="M121 190 Q154 178 166 156 Q142 164 121 178 Z" fill="url(#heroLeafGrad)"/>
+
+                        <!-- Back Petals -->
+                        <g class="hero-lily-petal p-back-top">
+                            <path d="M120 135 C100 100, 96 52, 120 26 C144 52, 140 100, 120 135 Z" fill="url(#heroPetalOuter)" stroke="#FCE4EC" stroke-width="1"/>
+                        </g>
+                        <g class="hero-lily-petal p-back-left">
+                            <path d="M120 135 C100 100, 96 52, 120 28 C144 52, 140 100, 120 135 Z" fill="url(#heroPetalOuter)" stroke="#FCE4EC" stroke-width="1"/>
+                        </g>
+                        <g class="hero-lily-petal p-back-right">
+                            <path d="M120 135 C100 100, 96 52, 120 28 C144 52, 140 100, 120 135 Z" fill="url(#heroPetalOuter)" stroke="#FCE4EC" stroke-width="1"/>
+                        </g>
+
+                        <!-- Front Petals -->
+                        <g class="hero-lily-petal p-front-left">
+                            <path d="M120 135 C102 102, 100 56, 120 32 C140 56, 138 102, 120 135 Z" fill="url(#heroPetalInner)" stroke="#FFFFFF" stroke-width="1.2"/>
+                            <circle cx="117" cy="96" r="1.4" fill="#9B1B30" opacity="0.6"/>
+                            <circle cx="123" cy="92" r="1.3" fill="#9B1B30" opacity="0.55"/>
+                            <circle cx="120" cy="105" r="1.5" fill="#9B1B30" opacity="0.65"/>
+                        </g>
+                        <g class="hero-lily-petal p-front-right">
+                            <path d="M120 135 C102 102, 100 56, 120 32 C140 56, 138 102, 120 135 Z" fill="url(#heroPetalInner)" stroke="#FFFFFF" stroke-width="1.2"/>
+                            <circle cx="117" cy="94" r="1.4" fill="#9B1B30" opacity="0.6"/>
+                            <circle cx="123" cy="98" r="1.3" fill="#9B1B30" opacity="0.55"/>
+                            <circle cx="120" cy="106" r="1.5" fill="#9B1B30" opacity="0.65"/>
+                        </g>
+                        <g class="hero-lily-petal p-front-bot">
+                            <path d="M120 135 C102 102, 100 58, 120 36 C140 58, 138 102, 120 135 Z" fill="url(#heroPetalInner)" stroke="#FFFFFF" stroke-width="1.2"/>
+                        </g>
+
+                        <!-- Center Stamens -->
+                        <circle cx="120" cy="135" r="6.5" fill="#E8F3DC"/>
+                        <path d="M120 135 Q108 116 102 108" stroke="#A8C686" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+                        <ellipse cx="101" cy="106" rx="4" ry="2.2" transform="rotate(-35 101 106)" fill="#C67D3B"/>
+                        <path d="M120 135 Q132 116 138 108" stroke="#A8C686" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+                        <ellipse cx="139" cy="106" rx="4" ry="2.2" transform="rotate(35 139 106)" fill="#C67D3B"/>
+                        <path d="M120 135 Q120 112 120 100" stroke="#8EB168" stroke-width="2" fill="none" stroke-linecap="round"/>
+                        <circle cx="120" cy="98" r="3" fill="#D48C46"/>
+                    </svg>
+                </div>
+
+                <!-- Built-in Gentle Music Player Card -->
+                <div id="week-music-card" class="relative max-w-sm mx-auto my-5 px-4 py-3.5 rounded-2xl bg-gradient-to-r from-blushLight/70 via-cream to-pistachioLight/50 border border-blushMid/60 flex items-center justify-between gap-3 shadow-sm">
+                    <!-- Floating Musical Notes (animated when playing) -->
+                    <span class="music-note music-note-1 absolute -top-2 left-10 text-blushDeep text-sm">♪</span>
+                    <span class="music-note music-note-2 absolute -top-3 right-16 text-pistachioDark text-base">♫</span>
+                    <span class="music-note music-note-3 absolute -top-2 right-8 text-velvet text-xs">♪</span>
+
+                    <div class="flex items-center gap-3 text-left">
+                        <button id="week-music-btn" class="w-11 h-11 rounded-full bg-blushDeep hover:bg-roseWarm text-white flex items-center justify-center shadow-md shadow-blushDeep/25 transition-all active:scale-95 shrink-0" aria-label="Play or pause melody">
+                            <svg id="week-music-icon" class="w-5 h-5 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M8 5.14v14l11-7-11-7z"/>
+                            </svg>
+                        </button>
+                        <div>
+                            <p class="text-xs font-bold uppercase tracking-wider text-velvet">Garden Melody</p>
+                            <p id="week-music-status" class="text-xs text-muted">Tap play for a soft music-box tune</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-end gap-[3px] h-5 pr-1">
+                        <span class="eq-bar eq-bar-1"></span>
+                        <span class="eq-bar eq-bar-2"></span>
+                        <span class="eq-bar eq-bar-3"></span>
+                    </div>
+                </div>
+
+                <!-- Heartfelt Note Content -->
+                <div class="max-w-lg mx-auto text-left bg-cream/80 rounded-2xl p-6 sm:p-7 border border-blushLight shadow-inner my-6">
+                    <div id="week-view-message" class="space-y-4 text-charcoal/95 text-base sm:text-[17px] leading-relaxed font-medium">
+                        <!-- Rendered from WEEKS_CONFIG -->
+                    </div>
+                    <p id="week-view-signoff" class="font-serif italic text-velvet text-lg sm:text-xl mt-6 text-right">
+                        — Tristan 🌸
+                    </p>
+                </div>
+
+                <!-- Interactive "Send a Smile Back" Button -->
+                <div class="max-w-sm mx-auto mt-6">
+                    <button id="btn-send-smile" class="w-full py-4 px-6 rounded-2xl bg-blushDeep hover:bg-roseWarm text-white font-semibold text-base shadow-md shadow-blushDeep/25 transition-all duration-200 active:scale-[0.98]">
+                        Send a Smile Back 😊
+                    </button>
+                    <p id="smile-thankyou" class="opacity-0 max-h-0 overflow-hidden transition-all duration-500 text-sm font-semibold text-velvet mt-3">
+                        ✨ Smile received! Hope your day feels a little lighter and softer today 🌸
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- VIEW 3: SWEET TREATS CORNER (RED VELVET & PISTACHIO)  -->
+        <!-- ===================================================== -->
+        <section id="view-treats" class="view-section view-hidden">
+            <!-- Back Button -->
+            <div class="mb-5">
+                <button class="btn-back-garden inline-flex items-center gap-2 px-4 py-2 rounded-full bg-cream/90 border border-blushMid/70 text-charcoal hover:text-blushDeep hover:bg-blushLight/40 text-sm font-semibold shadow-sm transition-all active:scale-95">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/>
+                    </svg>
+                    <span>Back to Garden</span>
+                </button>
+            </div>
+
+            <div class="paper-card rounded-3xl p-6 sm:p-10 text-center">
+                <span class="inline-block px-3.5 py-1 rounded-full bg-pistachioLight text-pistachioDark text-xs font-bold uppercase tracking-wider mb-2">
+                    Your Favorites
+                </span>
+                <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-charcoal mb-1.5">
+                    Sweet Treats Corner
+                </h2>
+                <p class="text-sm text-muted mb-3">
+                    Tap below to build your dessert plate
+                </p>
+
+                <!-- Cute Pop-Up Message Area -->
+                <div class="h-8 flex items-center justify-center mb-1">
+                    <span id="treat-toast" class="opacity-0 translate-y-1 transition-all duration-300 inline-block px-3.5 py-1 rounded-full text-xs font-semibold bg-blushLight text-velvet">
+                        &nbsp;
+                    </span>
+                </div>
+
+                <!-- Interactive Ceramic Dessert Plate SVG -->
+                <div class="relative w-full max-w-[310px] h-52 mx-auto mb-5 flex items-center justify-center">
+                    <svg class="w-full h-full overflow-visible" viewBox="0 0 320 210">
+                        <defs>
+                            <linearGradient id="plateGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#FFFFFF"/>
+                                <stop offset="100%" stop-color="#F7EEF0"/>
+                            </linearGradient>
+                            <linearGradient id="redVelvetGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#9B1B30"/>
+                                <stop offset="100%" stop-color="#7A1324"/>
+                            </linearGradient>
+                            <radialGradient id="pistachioGrad" cx="35%" cy="30%" r="65%">
+                                <stop offset="0%" stop-color="#CBE3B0"/>
+                                <stop offset="65%" stop-color="#A8C686"/>
+                                <stop offset="100%" stop-color="#87AA63"/>
+                            </radialGradient>
+                        </defs>
+
+                        <!-- Plate Shadow & Ceramic Rim -->
+                        <ellipse cx="160" cy="176" rx="134" ry="26" fill="#E8D5DB" opacity="0.55"/>
+                        <ellipse cx="160" cy="168" rx="132" ry="28" fill="url(#plateGrad)" stroke="#F8BBD0" stroke-width="2"/>
+                        <ellipse cx="160" cy="168" rx="102" ry="18" fill="none" stroke="#FCE4EC" stroke-width="1.5"/>
+
+                        <!-- RED VELVET CAKE SLICE -->
+                        <g id="svg-cake" class="treat-item">
+                            <ellipse cx="114" cy="167" rx="54" ry="10" fill="#D9C2C8" opacity="0.5"/>
+                            <polygon points="64,142 158,154 158,168 64,156" fill="url(#redVelvetGrad)"/>
+                            <polygon points="64,132 158,144 158,154 64,142" fill="#FFFDF9"/>
+                            <polygon points="64,114 158,126 158,144 64,132" fill="url(#redVelvetGrad)"/>
+                            <polygon points="64,104 158,116 158,126 64,114" fill="#FFFDF9"/>
+                            <polygon points="64,88 158,100 158,116 64,104" fill="url(#redVelvetGrad)"/>
+                            <path d="M64,88 L106,70 L106,138 L64,156 Z" fill="#FFF9F2" stroke="#F0E2DA" stroke-width="1"/>
+                            <polygon points="64,88 106,70 158,100" fill="#FFFDF9" stroke="#F3E5DE" stroke-width="1"/>
+                            <path d="M64,88 L158,100 L158,105 L64,93 Z" fill="#FFFDF9"/>
+                            <path d="M92,84 C88,74 102,68 108,76 C113,82 104,90 95,88 C90,87 90,81 97,80" fill="#FFFDF9" stroke="#EEDAD2" stroke-width="1.5" stroke-linecap="round"/>
+                            <!-- Red Velvet Crumbs -->
+                            <circle cx="118" cy="87" r="1.8" fill="#9B1B30"/>
+                            <circle cx="126" cy="91" r="1.4" fill="#B7253D"/>
+                            <circle cx="134" cy="94" r="1.7" fill="#9B1B30"/>
+                            <circle cx="112" cy="91" r="1.3" fill="#B7253D"/>
+                            <circle cx="82" cy="85" r="1.5" fill="#9B1B30"/>
+                            <circle cx="164" cy="170" r="1.6" fill="#9B1B30" opacity="0.8"/>
+                        </g>
+
+                        <!-- PISTACHIO ICE CREAM SCOOP 1 -->
+                        <g id="svg-scoop-1" class="treat-item">
+                            <ellipse cx="218" cy="167" rx="38" ry="8" fill="#D5DEC9" opacity="0.65"/>
+                            <path d="M184,158 C184,166 196,170 204,166 C210,171 224,171 232,166 C240,170 252,165 252,158 Z" fill="#8FB16B"/>
+                            <path d="M185,159 C183,128 202,115 218,115 C234,115 253,128 251,159 Z" fill="url(#pistachioGrad)"/>
+                            <path d="M198,136 C201,126 210,122 218,122" stroke="#E8F3DC" stroke-width="3.5" stroke-linecap="round" fill="none" opacity="0.8"/>
+                            <!-- Crushed Pistachio Bits -->
+                            <ellipse cx="204" cy="144" rx="2.6" ry="1.5" transform="rotate(-20 204 144)" fill="#5A7A3B"/>
+                            <ellipse cx="226" cy="134" rx="2.4" ry="1.4" transform="rotate(30 226 134)" fill="#5A7A3B"/>
+                            <ellipse cx="234" cy="148" rx="2.8" ry="1.5" transform="rotate(-10 234 148)" fill="#5E7E3E"/>
+                            <ellipse cx="216" cy="152" rx="2.2" ry="1.3" transform="rotate(15 216 152)" fill="#5A7A3B"/>
+                        </g>
+
+                        <!-- PISTACHIO ICE CREAM SCOOP 2 -->
+                        <g id="svg-scoop-2" class="treat-item">
+                            <path d="M196,120 C196,126 205,129 212,126 C218,129 228,129 234,126 C240,128 246,125 246,120 Z" fill="#8FB16B"/>
+                            <path d="M197,121 C196,97 210,87 221,87 C233,87 246,97 245,121 Z" fill="url(#pistachioGrad)"/>
+                            <path d="M207,104 C209,97 215,93 221,93" stroke="#E8F3DC" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.8"/>
+                            <ellipse cx="214" cy="110" rx="2.2" ry="1.3" transform="rotate(20 214 110)" fill="#5A7A3B"/>
+                            <ellipse cx="231" cy="105" rx="2.4" ry="1.4" transform="rotate(-25 231 105)" fill="#5E7E3E"/>
+                            <path d="M222,88 Q232,74 242,78 Q236,89 222,88 Z" fill="#5E7E3E"/>
+                            <path d="M222,88 Q214,76 206,80 Q212,89 222,88 Z" fill="#87AA63"/>
+                        </g>
+                    </svg>
+                </div>
+
+                <!-- Interactive Builder Buttons -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-md mx-auto mb-6">
+                    <button id="btn-add-cake" class="py-3.5 px-4 rounded-2xl bg-velvet hover:bg-velvetDark text-white font-semibold text-sm shadow-sm transition-all duration-200 active:scale-[0.97]">
+                        Add Red Velvet Cake 🍰
+                    </button>
+                    <button id="btn-add-icecream" class="py-3.5 px-4 rounded-2xl bg-pistachioLight hover:bg-pistachio/40 text-pistachioDark border border-pistachio/60 font-semibold text-sm shadow-sm transition-all duration-200 active:scale-[0.97]">
+                        <span id="icecream-btn-label">Add Pistachio Ice Cream 🍨</span>
+                    </button>
+                </div>
+
+                <!-- Warm Note at Bottom -->
+                <div class="max-w-md mx-auto bg-blushLight/45 rounded-2xl p-4 border border-blushMid/50">
+                    <p class="font-serif italic text-charcoal text-base">
+                        "Saving a real slice and scoop for you whenever you're free!"
+                    </p>
+                </div>
+            </div>
+        </section>
+
     </div>
-  </div>
 
-  <script>
-    /* ========================================================
-       CONFIG: Target Countdown
-       Set for 5 years after next Jan 30 (Jan 30, 2032 00:00:00)
-       No date is shown on the interface — only days, hours,
-       minutes, and seconds remaining.
-    ======================================================== */
-    const TARGET_DATE = new Date('2032-01-30T00:00:00').getTime();
+    <!-- ========================================================= -->
+    <!-- WEEKLY CONFIGURATION & INTERACTIVE LOGIC                  -->
+    <!-- ========================================================= -->
+    <script>
+        /**
+         * ====================================================================
+         * EASY WEEKLY UPDATE CONFIG (FOR TRISTAN)
+         * ====================================================================
+         * Every week, simply change `unlocked: false` to `unlocked: true`
+         * and update the `title` and `message` array for that week!
+         */
+        const WEEKS_CONFIG = [
+            {
+                id: 1,
+                weekLabel: "Week 1",
+                title: "A Gentle Beginning",
+                unlocked: true,
+                message: [
+                    "Hi Anika,",
+                    "I hope today was kind to you.",
+                    "Whenever I try to talk to you, my words always seem to get shy and quiet... but I wanted you to know that your smile is honestly the most beautiful thing I’ve ever seen. It’s so cute, and it lingers in my mind long after.",
+                    "I made this little garden just for you—a quiet corner where a new lily can bloom every week, just to bring a small smile to your day."
+                ],
+                signOff: "— Tristan",
+                customAudioUrl: ""
+            },
+            {
+                id: 2,
+                weekLabel: "Week 2",
+                title: "Resting in the Sunlight",
+                unlocked: false,
+                message: [
+                    "A quiet note waiting to bloom here next week..."
+                ],
+                signOff: "— Tristan",
+                customAudioUrl: ""
+            },
+            {
+                id: 3,
+                weekLabel: "Week 3",
+                title: "Petals in the Breeze",
+                unlocked: false,
+                message: [
+                    "A quiet note waiting to bloom here next week..."
+                ],
+                signOff: "— Tristan",
+                customAudioUrl: ""
+            },
+            {
+                id: 4,
+                weekLabel: "Week 4",
+                title: "A Garden in Bloom",
+                unlocked: false,
+                message: [
+                    "A quiet note waiting to bloom here next week..."
+                ],
+                signOff: "— Tristan",
+                customAudioUrl: ""
+            }
+        ];
 
-    function updateTimer() {
-      const now = new Date().getTime();
-      const diff = Math.max(0, TARGET_DATE - now);
-
-      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-      const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-      const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-      const secs = Math.floor((diff % (1000 * 60)) / 1000);
-
-      document.getElementById('d').textContent = String(days).padStart(3, '0');
-      document.getElementById('h').textContent = String(hours).padStart(2, '0');
-      document.getElementById('m').textContent = String(mins).padStart(2, '0');
-      document.getElementById('s').textContent = String(secs).padStart(2, '0');
-    }
-
-    setInterval(updateTimer, 1000);
-    updateTimer();
-
-    /* ========================================================
-       Interactive Lily Bloom Effect
-    ======================================================== */
-    const flowerWrap = document.getElementById('flowerWrap');
-    let isBloomed = false;
-
-    flowerWrap.addEventListener('click', (e) => {
-      isBloomed = !isBloomed;
-      const petals = document.querySelectorAll('.petal');
-      
-      petals.forEach((p, idx) => {
-        p.style.transition = 'transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1)';
-        if (isBloomed) {
-          const spread = (idx % 2 === 0 ? 1 : -1) * (10 + idx * 4);
-          p.style.transform = `scale(1.1) rotate(${spread}deg)`;
-        } else {
-          p.style.transform = 'scale(1) rotate(0deg)';
+        // ====================================================================
+        // SVG TEMPLATES FOR MENU CARDS (BLOOMING LILY VS CLOSED BUD)
+        // ====================================================================
+        function getBloomingLilySVG() {
+            return `
+                <svg class="w-24 h-24 mx-auto drop-shadow-sm" viewBox="0 0 120 120">
+                    <defs>
+                        <linearGradient id="miniPetal" x1="0%" y1="100%" x2="0%" y2="0%">
+                            <stop offset="0%" stop-color="#D81B60"/>
+                            <stop offset="45%" stop-color="#F48FB1"/>
+                            <stop offset="100%" stop-color="#FFF5F8"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="M60 72 Q59 94 61 114" stroke="#7B9B59" stroke-width="3" stroke-linecap="round" fill="none"/>
+                    <path d="M60 98 Q44 91 38 80 Q50 84 60 92 Z" fill="#A8C686"/>
+                    <path d="M61 94 Q77 87 83 76 Q71 80 61 88 Z" fill="#8FB16B"/>
+                    <g transform="translate(60,64)">
+                        <path d="M0 0 C-10 -18, -12 -40, 0 -52 C12 -40, 10 -18, 0 0 Z" fill="url(#miniPetal)" transform="rotate(0)"/>
+                        <path d="M0 0 C-10 -18, -12 -40, 0 -52 C12 -40, 10 -18, 0 0 Z" fill="url(#miniPetal)" transform="rotate(-55)"/>
+                        <path d="M0 0 C-10 -18, -12 -40, 0 -52 C12 -40, 10 -18, 0 0 Z" fill="url(#miniPetal)" transform="rotate(55)"/>
+                        <path d="M0 0 C-9 -16, -10 -36, 0 -46 C10 -36, 9 -16, 0 0 Z" fill="#FCE4EC" stroke="#F8BBD0" stroke-width="0.8" transform="rotate(-112)"/>
+                        <path d="M0 0 C-9 -16, -10 -36, 0 -46 C10 -36, 9 -16, 0 0 Z" fill="#FCE4EC" stroke="#F8BBD0" stroke-width="0.8" transform="rotate(112)"/>
+                        <path d="M0 0 C-8 -15, -9 -32, 0 -42 C9 -32, 8 -15, 0 0 Z" fill="#FCE4EC" stroke="#F8BBD0" stroke-width="0.8" transform="rotate(180)"/>
+                        <circle cx="0" cy="0" r="4" fill="#E8F3DC"/>
+                        <circle cx="-6" cy="-12" r="1.8" fill="#C67D3B"/>
+                        <circle cx="6" cy="-12" r="1.8" fill="#C67D3B"/>
+                        <circle cx="0" cy="-16" r="2" fill="#D48C46"/>
+                    </g>
+                </svg>
+            `;
         }
-      });
 
-      // Spawn floating petal particles on click
-      createPetalBurst(e.clientX || window.innerWidth / 2, e.clientY || window.innerHeight / 2);
-    });
-
-    /* ========================================================
-       Canvas Ambient Floating Stardust & Soft Petals
-    ======================================================== */
-    const canvas = document.getElementById('bg-canvas');
-    const ctx = canvas.getContext('2d');
-    let width = canvas.width = window.innerWidth;
-    let height = canvas.height = window.innerHeight;
-
-    window.addEventListener('resize', () => {
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
-    });
-
-    const particles = [];
-    for (let i = 0; i < 45; i++) {
-      particles.push({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        radius: Math.random() * 2 + 0.8,
-        color: ['#fce7ee', '#f4a6b8', '#ebd29f'][Math.floor(Math.random() * 3)],
-        speedY: Math.random() * 0.4 + 0.2,
-        speedX: (Math.random() - 0.5) * 0.3,
-        alpha: Math.random() * 0.6 + 0.2,
-        swayAngle: Math.random() * Math.PI * 2
-      });
-    }
-
-    function animateBg() {
-      ctx.clearRect(0, 0, width, height);
-      particles.forEach(p => {
-        p.swayAngle += 0.02;
-        p.y -= p.speedY;
-        p.x += Math.sin(p.swayAngle) * 0.4 + p.speedX;
-
-        if (p.y < -10) {
-          p.y = height + 10;
-          p.x = Math.random() * width;
+        function getClosedBudSVG() {
+            return `
+                <svg class="w-24 h-24 mx-auto bud-pulse opacity-90" viewBox="0 0 120 120">
+                    <defs>
+                        <linearGradient id="budGrad" x1="0%" y1="100%" x2="0%" y2="0%">
+                            <stop offset="0%" stop-color="#A8C686"/>
+                            <stop offset="40%" stop-color="#F8BBD0"/>
+                            <stop offset="100%" stop-color="#F06292"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="M60 76 Q59 96 61 114" stroke="#8FB16B" stroke-width="3" stroke-linecap="round" fill="none"/>
+                    <path d="M60 98 Q46 92 41 82 Q51 86 60 93 Z" fill="#A8C686"/>
+                    <path d="M61 94 Q75 88 80 78 Q70 82 61 89 Z" fill="#A8C686"/>
+                    <!-- Closed Lily Bud -->
+                    <path d="M60 76 C45 60, 48 34, 60 20 C72 34, 75 60, 60 76 Z" fill="url(#budGrad)" stroke="#FCE4EC" stroke-width="1"/>
+                    <path d="M60 76 C53 60, 54 38, 60 22" stroke="#FCE4EC" stroke-width="1.2" fill="none" opacity="0.7"/>
+                    <path d="M60 76 C67 60, 66 38, 60 22" stroke="#EC407A" stroke-width="1" fill="none" opacity="0.35"/>
+                </svg>
+            `;
         }
 
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-        ctx.fillStyle = p.color;
-        ctx.globalAlpha = p.alpha;
-        ctx.fill();
-      });
-      requestAnimationFrame(animateBg);
-    }
-    animateBg();
+        // ====================================================================
+        // RENDER THE PINK LILY MENU
+        // ====================================================================
+        const lilyMenuGrid = document.getElementById('lily-menu-grid');
+        let currentWeek = WEEKS_CONFIG[0];
 
-    function createPetalBurst(originX, originY) {
-      for (let i = 0; i < 16; i++) {
-        const el = document.createElement('div');
-        el.textContent = ['🌸', '✨', '💖', ' petal '][Math.floor(Math.random() * 3)];
-        el.style.position = 'fixed';
-        el.style.left = originX + 'px';
-        el.style.top = originY + 'px';
-        el.style.fontSize = (Math.random() * 12 + 12) + 'px';
-        el.style.pointerEvents = 'none';
-        el.style.zIndex = '999';
-        el.style.transition = 'all 1.2s cubic-bezier(0.16, 1, 0.3, 1)';
-        document.body.appendChild(el);
+        function renderLilyMenu() {
+            lilyMenuGrid.innerHTML = '';
 
-        const angle = Math.random() * Math.PI * 2;
-        const dist = Math.random() * 120 + 40;
-        const targetX = originX + Math.cos(angle) * dist;
-        const targetY = originY + Math.sin(angle) * dist;
+            WEEKS_CONFIG.forEach(week => {
+                const card = document.createElement('button');
+                card.type = 'button';
 
-        requestAnimationFrame(() => {
-          el.style.transform = `translate(${targetX - originX}px, ${targetY - originY}px) scale(0)`;
-          el.style.opacity = '0';
+                if (week.unlocked) {
+                    card.className = 'lily-unlocked-card paper-card rounded-3xl p-5 sm:p-6 text-center hover:-translate-y-1 transition-all duration-300 active:scale-[0.98] relative overflow-hidden group border-blushMid';
+                    card.innerHTML = `
+                        <div class="absolute top-3.5 right-3.5">
+                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-blushDeep text-white text-[11px] font-bold tracking-wide shadow-sm">
+                                Tap to open
+                            </span>
+                        </div>
+                        <div class="mt-2 mb-3 group-hover:scale-105 transition-transform duration-300">
+                            ${getBloomingLilySVG()}
+                        </div>
+                        <p class="text-xs font-bold uppercase tracking-wider text-blushDeep mb-0.5">${week.weekLabel}</p>
+                        <h3 class="font-serif text-xl font-semibold text-charcoal group-hover:text-velvet transition-colors">
+                            ${week.weekLabel}: ${week.title}
+                        </h3>
+                    `;
+                    card.addEventListener('click', () => openWeekView(week));
+                } else {
+                    card.className = 'paper-card rounded-3xl p-5 sm:p-6 text-center opacity-85 hover:opacity-100 hover:border-pistachio/70 transition-all duration-300 active:scale-[0.98] relative group';
+                    card.innerHTML = `
+                        <div class="absolute top-3.5 right-3.5">
+                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-pistachioLight text-pistachioDark text-[11px] font-semibold">
+                                🌱 Budding
+                            </span>
+                        </div>
+                        <div class="mt-2 mb-3">
+                            ${getClosedBudSVG()}
+                        </div>
+                        <p class="text-xs font-bold uppercase tracking-wider text-muted mb-0.5">${week.weekLabel}</p>
+                        <h3 class="font-serif text-lg font-medium text-muted">
+                            ${week.weekLabel} — ${week.title}
+                        </h3>
+                    `;
+                    card.addEventListener('click', () => {
+                        showGardenToast("This lily is still growing... check back next week! 🌱🌸");
+                    });
+                }
+
+                lilyMenuGrid.appendChild(card);
+            });
+        }
+
+        // ====================================================================
+        // VIEW NAVIGATION
+        // ====================================================================
+        const views = {
+            garden: document.getElementById('view-garden'),
+            week: document.getElementById('view-week'),
+            treats: document.getElementById('view-treats')
+        };
+
+        function switchView(target) {
+            Object.keys(views).forEach(key => {
+                if (key === target) {
+                    views[key].classList.remove('view-hidden');
+                    views[key].classList.add('view-visible');
+                } else {
+                    views[key].classList.remove('view-visible');
+                    views[key].classList.add('view-hidden');
+                }
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Open a specific unlocked week
+        const heroLilySvg = document.getElementById('hero-lily-svg');
+        const weekBadge = document.getElementById('week-view-badge');
+        const weekTitle = document.getElementById('week-view-title');
+        const weekMessage = document.getElementById('week-view-message');
+        const weekSignoff = document.getElementById('week-view-signoff');
+        const smileThankYou = document.getElementById('smile-thankyou');
+        const btnSendSmile = document.getElementById('btn-send-smile');
+
+        function openWeekView(week) {
+            currentWeek = week;
+            weekBadge.textContent = week.weekLabel;
+            weekTitle.textContent = week.title;
+            weekSignoff.textContent = week.signOff;
+
+            weekMessage.innerHTML = week.message
+                .map(paragraph => `<p>${paragraph}</p>`)
+                .join('');
+
+            // Reset smile button state
+            btnSendSmile.textContent = "Send a Smile Back 😊";
+            smileThankYou.style.opacity = '0';
+            smileThankYou.style.maxHeight = '0px';
+
+            // Trigger blooming animation
+            heroLilySvg.classList.remove('bloomed');
+            switchView('week');
+            setTimeout(() => {
+                heroLilySvg.classList.add('bloomed');
+            }, 120);
+        }
+
+        // Back to Garden buttons
+        document.querySelectorAll('.btn-back-garden').forEach(btn => {
+            btn.addEventListener('click', () => switchView('garden'));
         });
 
-        setTimeout(() => el.remove(), 1200);
-      }
-    }
+        // Open Sweet Treats Corner
+        document.getElementById('btn-open-treats').addEventListener('click', () => {
+            switchView('treats');
+        });
 
-    /* ========================================================
-       Letter Modal Controls
-    ======================================================== */
-    const openBtn = document.getElementById('openLetterBtn');
-    const closeBtn = document.getElementById('closeLetterBtn');
-    const letterModal = document.getElementById('letterModal');
+        // Send a Smile Back interaction
+        btnSendSmile.addEventListener('click', () => {
+            triggerCelebration(70, true);
+            btnSendSmile.textContent = "Smile Sent! 💖";
+            smileThankYou.style.maxHeight = '80px';
+            smileThankYou.style.opacity = '1';
+        });
 
-    openBtn.addEventListener('click', () => letterModal.classList.add('active'));
-    closeBtn.addEventListener('click', () => letterModal.classList.remove('active'));
-    letterModal.addEventListener('click', (e) => {
-      if (e.target === letterModal) letterModal.classList.remove('active');
-    });
+        // ====================================================================
+        // TOAST HELPER FOR LOCKED BUDS
+        // ====================================================================
+        const gardenToast = document.getElementById('garden-toast');
+        const gardenToastText = document.getElementById('garden-toast-text');
+        let gardenToastTimer = null;
 
-    /* ========================================================
-       Music Box Audio Synthesis (Web Audio API)
-    ======================================================== */
-    let audioCtx = null;
-    let isPlaying = false;
-    let audioInterval = null;
+        function showGardenToast(msg) {
+            clearTimeout(gardenToastTimer);
+            gardenToastText.textContent = msg;
+            gardenToast.style.opacity = '1';
+            gardenToast.style.transform = 'translate(-50%, 0)';
+            gardenToastTimer = setTimeout(() => {
+                gardenToast.style.opacity = '0';
+                gardenToast.style.transform = 'translate(-50%, 16px)';
+            }, 2800);
+        }
 
-    const notes = [
-      261.63, // C4
-      293.66, // D4
-      329.63, // E4
-      392.00, // G4
-      440.00, // A4
-      523.25, // C5
-      587.33, // D5
-      659.25  // E5
-    ];
+        // ====================================================================
+        // BUILT-IN ROMANTIC MUSIC-BOX / ELECTRIC PIANO (WEB AUDIO API)
+        // Works offline/anywhere with zero broken links, plus supports customAudioUrl
+        // ====================================================================
+        let audioCtx = null;
+        let isPlaying = false;
+        let melodyTimer = null;
+        let noteIndex = 0;
+        let customAudioEl = null;
 
-    const melody = [
-      { n: 2, d: 0.6 }, { n: 4, d: 0.6 }, { n: 5, d: 0.8 }, { n: 4, d: 0.6 },
-      { n: 3, d: 0.6 }, { n: 2, d: 0.8 }, { n: 0, d: 0.6 }, { n: 1, d: 0.6 },
-      { n: 2, d: 1.0 }, { n: 0, d: 0.6 }, { n: 4, d: 0.8 }, { n: 5, d: 1.2 }
-    ];
+        // Gentle romantic music-box arpeggio in F Major / D Minor (frequencies in Hz)
+        const MELODY_SEQUENCE = [
+            { f: 349.23, d: 0.9 }, // F4
+            { f: 440.00, d: 0.9 }, // A4
+            { f: 523.25, d: 0.9 }, // C5
+            { f: 659.25, d: 1.4 }, // E5
+            { f: 587.33, d: 0.9 }, // D5
+            { f: 523.25, d: 0.9 }, // C5
+            { f: 440.00, d: 1.4 }, // A4
 
-    function playChime(freq, duration) {
-      if (!audioCtx) return;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
+            { f: 392.00, d: 0.9 }, // G4
+            { f: 466.16, d: 0.9 }, // Bb4
+            { f: 587.33, d: 0.9 }, // D5
+            { f: 698.46, d: 1.4 }, // F5
+            { f: 659.25, d: 0.9 }, // E5
+            { f: 523.25, d: 0.9 }, // C5
+            { f: 587.33, d: 1.5 }, // D5
 
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            { f: 329.63, d: 0.9 }, // E4
+            { f: 392.00, d: 0.9 }, // G4
+            { f: 523.25, d: 0.9 }, // C5
+            { f: 587.33, d: 1.2 }, // D5
+            { f: 523.25, d: 0.9 }, // C5
+            { f: 440.00, d: 1.6 }  // A4
+        ];
 
-      gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.18, audioCtx.currentTime + 0.05);
-      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+        function playMusicBoxNote(freq, duration) {
+            if (!audioCtx) return;
+            const now = audioCtx.currentTime;
 
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
+            // Main warm sine tone
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now);
 
-      osc.start();
-      osc.stop(audioCtx.currentTime + duration);
-    }
+            // Soft music-box chime overtone
+            const overtone = audioCtx.createOscillator();
+            const overtoneGain = audioCtx.createGain();
+            overtone.type = 'triangle';
+            overtone.frequency.setValueAtTime(freq * 2, now);
 
-    const audioBtn = document.getElementById('audioBtn');
-    const audioLabel = document.getElementById('audioLabel');
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(0.09, now + 0.04);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + duration + 0.8);
 
-    function toggleAudio() {
-      if (!audioCtx) {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      }
+            overtoneGain.gain.setValueAtTime(0.0001, now);
+            overtoneGain.gain.exponentialRampToValueAtTime(0.018, now + 0.02);
+            overtoneGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
 
-      if (isPlaying) {
-        clearInterval(audioInterval);
-        isPlaying = false;
-        audioBtn.classList.remove('playing');
-        audioLabel.textContent = 'quiet melody';
-      } else {
-        isPlaying = true;
-        audioBtn.classList.add('playing');
-        audioLabel.textContent = 'playing softly';
-        
-        let step = 0;
-        audioInterval = setInterval(() => {
-          const noteData = melody[step % melody.length];
-          playChime(notes[noteData.n], noteData.d);
-          step++;
-        }, 900);
-      }
-    }
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            overtone.connect(overtoneGain);
+            overtoneGain.connect(audioCtx.destination);
 
-    audioBtn.addEventListener('click', toggleAudio);
-  </script>
+            osc.start(now);
+            overtone.start(now);
+            osc.stop(now + duration + 0.9);
+            overtone.stop(now + 0.65);
+        }
+
+        function scheduleNextNote() {
+            if (!isPlaying) return;
+            const note = MELODY_SEQUENCE[noteIndex % MELODY_SEQUENCE.length];
+            playMusicBoxNote(note.f, note.d);
+            noteIndex++;
+            melodyTimer = setTimeout(scheduleNextNote, note.d * 650);
+        }
+
+        // Sync UI for both global pill and Week 1 player card
+        const globalMusicPill = document.getElementById('global-music-pill');
+        const globalMusicIcon = document.getElementById('global-music-icon');
+        const globalMusicText = document.getElementById('global-music-text');
+        const weekMusicCard = document.getElementById('week-music-card');
+        const weekMusicBtn = document.getElementById('week-music-btn');
+        const weekMusicIcon = document.getElementById('week-music-icon');
+        const weekMusicStatus = document.getElementById('week-music-status');
+
+        const PLAY_SVG = '<path d="M8 5.14v14l11-7-11-7z"/>';
+        const PAUSE_SVG = '<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>';
+
+        function updateMusicUI() {
+            if (isPlaying) {
+                globalMusicPill.classList.add('playing');
+                weekMusicCard.classList.add('playing');
+                globalMusicIcon.innerHTML = `<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">${PAUSE_SVG}</svg>`;
+                globalMusicText.textContent = 'Playing';
+                weekMusicIcon.innerHTML = PAUSE_SVG;
+                weekMusicIcon.classList.remove('ml-0.5');
+                weekMusicStatus.textContent = 'Playing softly for you... ♪';
+            } else {
+                globalMusicPill.classList.remove('playing');
+                weekMusicCard.classList.remove('playing');
+                globalMusicIcon.innerHTML = `<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">${PLAY_SVG}</svg>`;
+                globalMusicText.textContent = 'Play Music';
+                weekMusicIcon.innerHTML = PLAY_SVG;
+                weekMusicIcon.classList.add('ml-0.5');
+                weekMusicStatus.textContent = 'Tap play for a soft music-box tune';
+            }
+        }
+
+        function toggleMusic() {
+            const customUrl = currentWeek && currentWeek.customAudioUrl ? currentWeek.customAudioUrl.trim() : "";
+
+            if (isPlaying) {
+                isPlaying = false;
+                clearTimeout(melodyTimer);
+                if (customAudioEl) customAudioEl.pause();
+                updateMusicUI();
+                return;
+            }
+
+            isPlaying = true;
+            updateMusicUI();
+
+            if (customUrl) {
+                if (!customAudioEl || customAudioEl.src !== customUrl) {
+                    customAudioEl = new Audio(customUrl);
+                    customAudioEl.loop = true;
+                }
+                customAudioEl.play().catch(() => {
+                    // Fallback to synthesized music-box if custom URL fails
+                    startSynthMelody();
+                });
+            } else {
+                startSynthMelody();
+            }
+        }
+
+        function startSynthMelody() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContextClass();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            scheduleNextNote();
+        }
+
+        globalMusicPill.addEventListener('click', toggleMusic);
+        weekMusicBtn.addEventListener('click', toggleMusic);
+
+        // ====================================================================
+        // SWEET TREATS BUILDER (RED VELVET & PISTACHIO)
+        // ====================================================================
+        let hasCake = false;
+        let iceCreamScoops = 0;
+
+        const btnAddCake = document.getElementById('btn-add-cake');
+        const btnAddIceCream = document.getElementById('btn-add-icecream');
+        const iceCreamBtnLabel = document.getElementById('icecream-btn-label');
+        const svgCake = document.getElementById('svg-cake');
+        const svgScoop1 = document.getElementById('svg-scoop-1');
+        const svgScoop2 = document.getElementById('svg-scoop-2');
+        const treatToast = document.getElementById('treat-toast');
+
+        function showTreatToast(message, isPistachio = false) {
+            treatToast.textContent = message;
+            treatToast.className = `transition-all duration-300 inline-block px-3.5 py-1 rounded-full text-xs font-semibold ${
+                isPistachio ? 'bg-pistachioLight text-pistachioDark' : 'bg-blushLight text-velvet'
+            }`;
+            treatToast.style.opacity = '1';
+            treatToast.style.transform = 'translateY(0)';
+        }
+
+        btnAddCake.addEventListener('click', () => {
+            if (!hasCake) {
+                hasCake = true;
+                svgCake.classList.add('added');
+                btnAddCake.textContent = 'Red Velvet Added ✓';
+                btnAddCake.classList.add('opacity-80');
+                showTreatToast("Red velvet, just the way you like it 🍰", false);
+                triggerCelebration(22, false);
+            } else {
+                showTreatToast("Extra sweet red velvet! 🍰", false);
+            }
+        });
+
+        btnAddIceCream.addEventListener('click', () => {
+            if (iceCreamScoops === 0) {
+                iceCreamScoops = 1;
+                svgScoop1.classList.add('added');
+                iceCreamBtnLabel.textContent = "Add 2nd Pistachio Scoop 🍨";
+                showTreatToast("With a scoop of pistachio on the side 🍨", true);
+                triggerCelebration(22, false);
+            } else if (iceCreamScoops === 1) {
+                iceCreamScoops = 2;
+                svgScoop2.classList.add('added');
+                iceCreamBtnLabel.textContent = "Double Pistachio ✓";
+                btnAddIceCream.classList.add('opacity-80');
+                showTreatToast("Double scoop of pistachio—perfect! 💚", true);
+                triggerCelebration(30, false);
+            }
+        });
+
+        // ====================================================================
+        // CANVAS ANIMATION: FLOATING PINK LILY PETALS & CELEBRATION
+        // ====================================================================
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let petals = [];
+        let particles = [];
+
+        const PETAL_COLORS = ['#FCE4EC', '#F8BBD0', '#F48FB1', '#FADCE7'];
+        const CONFETTI_COLORS = ['#EC407A', '#F8BBD0', '#A8C686', '#9B1B30', '#FCE4EC'];
+
+        function resizeCanvas() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+
+        function createPetals() {
+            petals = [];
+            const count = Math.min(24, Math.max(12, Math.floor(window.innerWidth / 48)));
+            for (let i = 0; i < count; i++) {
+                petals.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    size: Math.random() * 6 + 4,
+                    speedY: Math.random() * 0.4 + 0.18,
+                    speedX: (Math.random() - 0.5) * 0.28,
+                    rotation: Math.random() * Math.PI * 2,
+                    rotSpeed: (Math.random() - 0.5) * 0.015,
+                    opacity: Math.random() * 0.45 + 0.25,
+                    color: PETAL_COLORS[Math.floor(Math.random() * PETAL_COLORS.length)]
+                });
+            }
+        }
+
+        function triggerCelebration(count = 60, includeHearts = true) {
+            const originX = width / 2;
+            const originY = height / 2;
+
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const velocity = Math.random() * 6.5 + 2.2;
+                const typeRand = Math.random();
+                let shape = 'petal';
+                if (includeHearts && typeRand > 0.55) shape = 'heart';
+
+                particles.push({
+                    x: originX,
+                    y: originY,
+                    vx: Math.cos(angle) * velocity,
+                    vy: Math.sin(angle) * velocity - 3,
+                    size: Math.random() * 7 + 5,
+                    rotation: Math.random() * Math.PI * 2,
+                    rotSpeed: (Math.random() - 0.5) * 0.14,
+                    opacity: 1,
+                    shape: shape,
+                    color: CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)]
+                });
+            }
+        }
+
+        function drawHeart(ctx, x, y, size) {
+            ctx.beginPath();
+            const top = size * 0.3;
+            ctx.moveTo(x, y + top);
+            ctx.bezierCurveTo(x, y, x - size / 2, y, x - size / 2, y + top);
+            ctx.bezierCurveTo(x - size / 2, y + (size + top) / 2, x, y + (size + top) / 1.2, x, y + size);
+            ctx.bezierCurveTo(x, y + (size + top) / 1.2, x + size / 2, y + (size + top) / 2, x + size / 2, y + top);
+            ctx.bezierCurveTo(x + size / 2, y, x, y, x, y + top);
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        function animateCanvas() {
+            ctx.clearRect(0, 0, width, height);
+
+            petals.forEach(p => {
+                p.y += p.speedY;
+                p.x += p.speedX + Math.sin(p.y * 0.012) * 0.25;
+                p.rotation += p.rotSpeed;
+
+                if (p.y > height + 20) {
+                    p.y = -20;
+                    p.x = Math.random() * width;
+                }
+
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.rotation);
+                ctx.globalAlpha = p.opacity;
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.ellipse(0, 0, p.size, p.size * 0.48, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const c = particles[i];
+                c.x += c.vx;
+                c.y += c.vy;
+                c.vy += 0.12;
+                c.vx *= 0.99;
+                c.rotation += c.rotSpeed;
+                c.opacity -= 0.009;
+
+                if (c.opacity <= 0) {
+                    particles.splice(i, 1);
+                    continue;
+                }
+
+                ctx.save();
+                ctx.translate(c.x, c.y);
+                ctx.rotate(c.rotation);
+                ctx.globalAlpha = c.opacity;
+                ctx.fillStyle = c.color;
+
+                if (c.shape === 'heart') {
+                    drawHeart(ctx, 0, -c.size / 2, c.size);
+                } else {
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, c.size * 0.7, c.size * 0.35, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.restore();
+            }
+
+            requestAnimationFrame(animateCanvas);
+        }
+
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+            createPetals();
+        });
+
+        window.onload = function () {
+            renderLilyMenu();
+            resizeCanvas();
+            createPetals();
+            animateCanvas();
+        };
+    </script>
 </body>
 </html>
